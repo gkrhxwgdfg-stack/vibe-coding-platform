@@ -1,0 +1,385 @@
+/* ===== Portfolio Gaspar Truchon-Bartès — feuille de style ===== */
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500;700&display=swap');
+
+:root {
+  --bleu: #183a5e;
+  --bleu-clair: #e7f1fb;
+  --encre: #1a1a1a;
+  --gris: #596373;
+  --blanc: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inconsolata', monospace;
+  font-variation-settings: 'wdth' 100;
+  background: #fff;
+  color: var(--encre);
+  overflow-x: hidden;
+}
+body.no-scroll { overflow: hidden; }
+
+#viewport { overflow: hidden; width: 100%; }
+#page { transform-origin: top left; position: relative; background: #fff; }
+
+p { word-break: break-word; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+img { display: block; }
+
+/* ===== Commun ===== */
+.oeil { font-weight: 700; color: var(--bleu); letter-spacing: 1.2px; }
+.titre-section { font-weight: 700; color: var(--bleu); }
+.texte-gris { color: var(--gris); font-weight: 400; }
+
+.chip {
+  background: var(--bleu-clair);
+  border-radius: 100px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: flex-start;
+}
+.chip p { font-weight: 700; color: var(--bleu); line-height: normal; }
+
+.divider { background: var(--bleu-clair); height: 1px; }
+
+.btn-primary {
+  background: var(--bleu);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.btn-primary p { font-weight: 700; text-align: left; }
+.btn-outline {
+  background: #fff;
+  border: 1.5px solid var(--bleu);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bleu);
+}
+.btn-outline p { font-weight: 700; text-align: left; }
+.btn-pill {
+  background: var(--bleu);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.btn-pill p { font-weight: 700; text-align: left; }
+.btn-pill-outline {
+  border: 1.5px solid #fff;
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.btn-pill-outline p { font-weight: 700; text-align: left; }
+
+/* ===== Overlays (modales projet) ===== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 100;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff;
+}
+.overlay.open { display: block; }
+.overlay .overlay-inner { position: relative; margin: 0 auto; background: #fff; }
+
+/* =====================================================
+   VERSION MOBILE (design 390px)
+===================================================== */
+body.mobile #page { width: 390px; }
+
+body.mobile section { scroll-margin-top: 100px; }
+
+body.mobile .nav {
+  position: fixed;
+  top: 0; left: 0;
+  width: 390px;
+  height: 91px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 50px 16px 25px;
+  z-index: 50;
+}
+body.mobile .nav .brand { font-weight: 700; color: var(--bleu); font-size: 13px; width: 137px; line-height: normal; }
+body.mobile .nav .spacer { flex: 1 0 0; height: 1px; min-width: 1px; }
+body.mobile .nav .nav-link { font-weight: 700; font-size: 12px; color: var(--encre); line-height: normal; text-align: left; }
+
+body.mobile .site { margin-top: 96px; width: 390px; display: flex; flex-direction: column; align-items: flex-start; background: #fff; }
+
+/* --- Hero mobile --- */
+body.mobile .hero { position: relative; width: 390px; height: 595px; background: #fff; overflow: hidden; }
+body.mobile .hero-visual { position: absolute; inset: 14.29% -50.46% 20.85% 39.49%; display: flex; align-items: center; justify-content: center; container-type: size; }
+body.mobile .hero-visual .shape {
+  flex: none;
+  height: hypot(34.3889cqw, 72.4391cqh);
+  width: hypot(-65.6111cqw, 27.5609cqh);
+  transform: rotate(-20.53deg) skewX(-7.5deg) scaleX(-1);
+  position: relative;
+}
+body.mobile .hero-visual .shape .inner { position: absolute; inset: -2.4% -2.51%; }
+body.mobile .hero-visual img { width: 100%; height: 100%; max-width: none; }
+body.mobile .hero .oeil { position: absolute; left: 20px; top: 48px; font-size: 11px; width: 274px; }
+body.mobile .hero h1 { position: absolute; left: 20px; top: 76px; width: 240px; font-weight: 700; font-size: 32px; line-height: 0; color: var(--bleu); }
+body.mobile .hero h1 p { line-height: 39px; }
+body.mobile .hero .sous-titre { position: absolute; left: 20px; right: 20px; top: 248px; font-size: 14px; line-height: 21px; color: var(--encre); }
+body.mobile .hero .cta { position: absolute; left: 20px; right: 20px; top: 348px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+body.mobile .hero .cta .btn-primary, body.mobile .hero .cta .btn-outline { width: 100%; padding: 10px 16px; }
+body.mobile .hero .cta .btn-primary p { font-size: 14px; width: 126px; }
+body.mobile .hero .cta .btn-outline p { font-size: 14px; width: 84px; }
+body.mobile .hero .chips { position: absolute; left: 20px; right: 20px; top: 447px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+body.mobile .hero .chip-row { display: flex; gap: 8px; align-items: flex-start; }
+body.mobile .hero .chip p { font-size: 11px; }
+
+/* --- Sections génériques mobile --- */
+body.mobile .section { width: 390px; background: #fff; display: flex; flex-direction: column; align-items: flex-start; padding: 88px 20px 72px; }
+body.mobile .section .index { font-weight: 700; color: var(--bleu); font-size: 11px; line-height: normal; }
+body.mobile .section .titre-section { font-size: 26px; line-height: normal; margin-top: 10px; }
+
+/* --- Croyances --- */
+body.mobile .croyances { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+body.mobile .croyance { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding-bottom: 10px; width: 100%; }
+body.mobile .croyance .num { font-weight: 700; color: var(--bleu); font-size: 12px; line-height: normal; }
+body.mobile .croyance .titre { font-weight: 700; font-size: 18px; line-height: 23px; color: var(--encre); width: 350px; }
+body.mobile .croyance .texte { font-size: 13px; line-height: 19px; color: var(--gris); width: 350px; }
+
+/* --- À propos --- */
+body.mobile .apropos { display: flex; flex-direction: column; gap: 12px; }
+body.mobile .apropos .salut { font-size: 15px; color: var(--gris); line-height: normal; }
+body.mobile .nom-surligne { border: 3px solid #000; border-radius: 20px; padding: 8px 24px; display: flex; align-items: center; }
+body.mobile .nom-surligne p { font-weight: 700; font-size: 40px; color: #000; white-space: nowrap; line-height: normal; }
+body.mobile .traits { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+body.mobile .trait { display: flex; gap: 10px; align-items: center; width: 100%; }
+body.mobile .trait .puce { position: relative; width: 8px; height: 8px; flex: none; }
+body.mobile .trait .puce img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+body.mobile .trait p { font-size: 13px; line-height: 19px; color: var(--encre); width: 326px; }
+body.mobile .bloc-histoire { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 16px; width: 100%; }
+body.mobile .bloc-histoire .titre { font-weight: 700; color: var(--bleu); font-size: 15px; line-height: normal; }
+body.mobile .bloc-histoire .texte { font-size: 13px; line-height: 19px; color: var(--gris); width: 350px; }
+
+/* --- Projets --- */
+body.mobile .projets-intro { font-size: 13px; color: var(--gris); line-height: normal; margin-top: 10px; }
+body.mobile .projet { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 20px; width: 100%; }
+body.mobile .projet .titre-row { display: flex; gap: 10px; align-items: center; }
+body.mobile .projet .titre-row .nom { font-weight: 700; font-size: 19px; color: var(--encre); line-height: normal; }
+body.mobile .projet .chip p { font-size: 10px; }
+body.mobile .projet .desc { font-size: 13px; line-height: 19px; color: var(--gris); width: 350px; }
+body.mobile .projet .role { font-weight: 700; color: var(--bleu); font-size: 11px; line-height: normal; }
+body.mobile .projet .btn-pill { padding: 8px 14px; }
+body.mobile .projet .btn-pill p { font-size: 12px; }
+body.mobile .divider { width: 350px; }
+
+/* --- FAQ mobile --- */
+body.mobile .faq { position: relative; width: 390px; height: 578px; background: #fff; overflow: hidden; }
+body.mobile .faq-visual { position: absolute; inset: 53.63% 76.38% 4.74% -11.54%; display: flex; align-items: center; justify-content: center; container-type: size; }
+body.mobile .faq-visual .shape { flex: none; height: hypot(-12.8943cqw, 95.7281cqh); width: hypot(87.1057cqw, 4.27188cqh); transform: rotate(4.92deg) skewX(0.53deg); position: relative; }
+body.mobile .faq-visual .shape .inner { position: absolute; inset: -2.15% -4.15%; }
+body.mobile .faq-visual img { width: 100%; height: 100%; max-width: none; }
+body.mobile .faq .index { position: absolute; left: 20px; top: 72px; font-weight: 700; color: var(--bleu); font-size: 11px; line-height: normal; }
+body.mobile .faq .titre-section { position: absolute; left: 20px; top: 94px; font-size: 26px; width: 338px; line-height: normal; }
+body.mobile .qa { position: absolute; left: 20px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding-top: 12px; }
+body.mobile .qa .q { font-weight: 700; font-size: 15px; color: var(--encre); line-height: normal; }
+body.mobile .qa .r { font-size: 13px; line-height: 19px; color: var(--gris); width: 350px; }
+body.mobile .faq .divider { position: absolute; left: 20px; width: 350px; }
+
+/* --- Contact mobile --- */
+body.mobile .contact { width: 390px; background: var(--bleu); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 50px 20px 25px; }
+body.mobile .contact .index { font-weight: 700; font-size: 11px; color: #fff; line-height: normal; }
+body.mobile .contact h2 { font-weight: 700; font-size: 36px; color: #fff; line-height: normal; }
+body.mobile .contact .lead { font-size: 14px; line-height: 21px; color: #fff; width: 350px; }
+body.mobile .contact .adresse { font-size: 13px; color: #fff; line-height: normal; }
+body.mobile .contact .tel, body.mobile .contact .mail { font-size: 16px; color: #fff; line-height: normal; display: block; }
+body.mobile .contact .liens { display: flex; gap: 12px; align-items: flex-start; }
+body.mobile .contact .btn-pill-outline { padding: 6px 12px; }
+body.mobile .contact .btn-pill-outline p { font-size: 12px; }
+body.mobile .contact .note { font-size: 11px; color: #fff; line-height: normal; }
+
+/* --- Bandeau + footer mobile --- */
+body.mobile .bandeau { width: 390px; background: var(--bleu); padding: 25px 20px 50px; display: flex; flex-direction: column; align-items: flex-start; }
+body.mobile .bandeau p { font-weight: 700; font-size: 13px; color: #fff; text-align: center; letter-spacing: 2px; width: 350px; line-height: normal; }
+body.mobile .footer { width: 390px; background: #fff; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; padding: 40px 20px; }
+body.mobile .footer .tagline { font-size: 11px; color: #000; line-height: normal; }
+body.mobile .footer .btn-top { border: 1px solid #000; border-radius: 100px; padding: 10px 20px; display: flex; align-items: center; justify-content: center; }
+body.mobile .footer .btn-top p { font-weight: 700; font-size: 12px; color: #000; text-align: left; }
+body.mobile .footer .copyright { font-size: 10px; color: #000; line-height: normal; }
+
+/* ===== Overlays (modales projet) ===== */
+.overlay { position: fixed; inset: 0; display: none; z-index: 100; overflow-y: auto; background: #fff; }
+.overlay.open { display: block; }
+.overlay-card {
+  position: relative; background: #fff; border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+  overflow: hidden; margin: 0 auto; transform-origin: top center;
+}
+body.mobile .overlay-card { width: 350px; }
+body.desktop .overlay-card { width: 1040px; }
+.ov-title { position: absolute; left: 20px; top: 20px; font-weight: 700; font-size: 22px; line-height: normal; color: #183a5e; white-space: nowrap; }
+.ov-desc { position: absolute; left: 20px; width: 310px; font-size: 10px; color: #1a1a1a; }
+.ov-desc p { line-height: 19px; }
+.ov-role { position: absolute; left: 20px; width: 310px; height: 16px; font-weight: 700; font-size: 11px; line-height: normal; color: #183a5e; }
+.ov-close { position: absolute; left: 306px; top: 12px; width: 32px; height: 32px; background: #e7f1fb; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.ov-close p { font-weight: 700; font-size: 14px; color: #183a5e; line-height: normal; }
+.ov-caption { position: absolute; font-size: 10px; line-height: 1.2; color: #183a5e; text-align: center; letter-spacing: -0.2px; }
+.ov-note { position: absolute; transform: translateX(-50%); font-size: 0; color: #183a5e; text-align: center; letter-spacing: -0.095px; line-height: 0; }
+.ov-note span, .ov-note b { font-size: 5px; line-height: 1.16; font-weight: 400; }
+.ov-note b { font-weight: 700; }
+
+/* =====================================================
+   VERSION ORDINATEUR (design 1440px)
+===================================================== */
+body.desktop #page { width: 1440px; }
+body.desktop section { scroll-margin-top: 100px; }
+
+body.desktop .nav {
+  position: fixed; top: 0; left: 0; width: 1440px; z-index: 50;
+  background: #fff; display: flex; align-items: center; gap: 48px;
+  padding: 20px 104px; overflow-x: clip; overflow-y: auto;
+}
+body.desktop .nav .brand { font-weight: 700; font-size: 24px; color: #000; white-space: nowrap; line-height: normal; }
+body.desktop .nav .spacer { flex: 1 0 0; height: 1px; min-width: 1px; position: relative; }
+body.desktop .nav .nav-link { font-size: 20px; color: #000; white-space: nowrap; text-align: left; line-height: normal; }
+body.desktop .nav .nav-link p { line-height: normal; }
+body.desktop .nav .btn-contact {
+  background: var(--bleu); border-radius: 999px; padding: 16px 30px;
+  display: flex; align-items: center; flex: none;
+}
+body.desktop .nav .btn-contact p { font-size: 20px; color: #fff; white-space: nowrap; text-align: left; line-height: normal; }
+
+body.desktop .site { margin-top: 93px; width: 1440px; display: flex; flex-direction: column; align-items: flex-start; background: #fff; overflow: clip; }
+
+/* --- Hero desktop --- */
+body.desktop .hero { position: relative; width: 1440px; height: 1079px; background: #fff; overflow: hidden; flex: none; }
+body.desktop .hero-visual { position: absolute; inset: 3.61% -26.4% -1.81% 52.71%; display: flex; align-items: center; justify-content: center; container-type: size; }
+body.desktop .hero-visual .shape { flex: none; height: hypot(28.8741cqw, 77.1075cqh); width: hypot(-71.1259cqw, 22.8925cqh); transform: rotate(-17.81deg) skewX(-2.74deg) scaleX(-1); position: relative; }
+body.desktop .hero-visual .shape .inner { position: absolute; inset: -2.87% -3.15%; }
+body.desktop .hero-visual img { width: 100%; height: 100%; max-width: none; display: block; }
+body.desktop .hero-row { position: absolute; left: 50px; top: 70px; width: 1336px; padding: 0 25px; display: flex; align-items: center; justify-content: center; overflow: clip; }
+body.desktop .hero-col { flex: 1 0 0; min-width: 1px; padding: 0 27px; display: flex; flex-direction: column; gap: 36px; align-items: flex-start; overflow: clip; }
+body.desktop .hero .oeil { font-size: 18px; letter-spacing: 2px; color: var(--bleu); width: 408px; line-height: normal; }
+body.desktop .hero h1 { font-weight: 700; font-size: 72px; color: #000; width: 512px; line-height: 0; }
+body.desktop .hero h1 p { line-height: 1.24; }
+body.desktop .hero .sous-titre { font-size: 24px; line-height: 1.6; color: #000; width: 1147px; }
+body.desktop .hero .cta { display: flex; gap: 20px; align-items: center; background: #fff; }
+body.desktop .hero .btn-pill-lg { height: 50px; padding: 16px 30px; border-radius: 999px; display: flex; align-items: center; flex: none; }
+body.desktop .hero .btn-pill-lg p { font-size: 20px; white-space: nowrap; text-align: left; line-height: normal; }
+body.desktop .hero .btn-pill-lg.solid { background: var(--bleu); } body.desktop .hero .btn-pill-lg.solid p { color: #fff; }
+body.desktop .hero .btn-pill-lg.ghost { background: #fff; border: 2px solid var(--bleu); } body.desktop .hero .btn-pill-lg.ghost p { color: var(--bleu); }
+body.desktop .hero .chips { display: flex; gap: 14px; align-items: center; background: #fff; }
+body.desktop .hero .chip { background: var(--bleu-clair); border-radius: 999px; padding: 10px 18px; display: flex; align-items: flex-start; flex: none; }
+body.desktop .hero .chip p { font-size: 16px; color: var(--bleu); white-space: nowrap; line-height: normal; }
+
+/* --- Sections desktop --- */
+body.desktop .section { width: 100%; background: #fff; padding: 128px 104px; display: flex; flex-direction: column; align-items: flex-start; }
+body.desktop .sec-head { display: flex; align-items: center; gap: 24px; padding: 0 20px; white-space: nowrap; background: #fff; }
+body.desktop .sec-head .index { font-weight: 700; font-size: 20px; color: var(--bleu); line-height: normal; }
+body.desktop .sec-head h2 { font-weight: 700; font-size: 48px; color: #000; line-height: 1.2; }
+
+/* croyances */
+body.desktop .croyances { display: flex; flex-direction: column; gap: 48px; width: 100%; }
+body.desktop .croy-row { display: flex; gap: 24px; align-items: flex-start; width: 100%; }
+body.desktop .croyance { flex: 1 0 0; min-width: 1px; background: var(--bleu-clair); border-radius: 24px; padding: 40px 36px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+body.desktop .croyance .num { font-weight: 700; font-size: 32px; color: var(--bleu); line-height: normal; width: 100%; }
+body.desktop .croyance .titre { font-weight: 700; font-size: 28px; line-height: 1.3; color: #000; width: 100%; }
+body.desktop .croyance .texte { font-size: 21px; line-height: 1.6; color: #000; width: 100%; }
+
+/* à propos */
+body.desktop .apropos-cols { display: flex; gap: 96px; align-items: center; justify-content: center; width: 100%; }
+body.desktop .apropos-gauche { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 36px; align-items: center; justify-content: center; }
+body.desktop .apropos .salut { font-size: 36px; color: #000; line-height: normal; min-width: 100%; }
+body.desktop .nom-surligne { border: 3px solid #000; border-radius: 35px; padding: 8px 24px; display: flex; align-items: center; flex: none; }
+body.desktop .nom-surligne p { font-weight: 700; font-size: 84px; color: #000; white-space: nowrap; line-height: normal; }
+body.desktop .traits { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; width: 100%; }
+body.desktop .trait { display: flex; gap: 14px; align-items: center; width: 100%; }
+body.desktop .trait .puce { position: relative; width: 10px; height: 10px; flex: none; }
+body.desktop .trait .puce img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+body.desktop .trait p { flex: 1 0 0; min-width: 1px; font-size: 21px; line-height: 1.5; color: #000; }
+body.desktop .apropos-droite { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+body.desktop .bloc-histoire { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; width: 100%; }
+body.desktop .bloc-histoire .titre { font-weight: 700; font-size: 26px; color: var(--bleu); line-height: normal; white-space: nowrap; }
+body.desktop .bloc-histoire .texte { font-size: 21px; line-height: 1.6; color: #000; min-width: 100%; }
+
+/* projets */
+body.desktop .projets { display: flex; flex-direction: column; gap: 48px; }
+body.desktop .projets-intro { font-size: 21px; line-height: 1.6; color: #000; min-width: 100%; }
+body.desktop .projet { display: flex; gap: 48px; align-items: center; width: 100%; }
+body.desktop .projet .num { font-weight: 700; font-size: 52px; color: var(--bleu); line-height: normal; white-space: nowrap; }
+body.desktop .projet .contenu { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+body.desktop .projet .titre-row { display: flex; gap: 16px; align-items: center; width: 100%; }
+body.desktop .projet .nom { font-weight: 700; font-size: 30px; color: #000; white-space: nowrap; line-height: normal; }
+body.desktop .projet .tag { background: var(--bleu-clair); border-radius: 999px; padding: 0 14px; display: flex; align-items: flex-start; flex: none; }
+body.desktop .projet .tag p { font-weight: 700; font-size: 15px; color: var(--bleu); white-space: nowrap; line-height: normal; }
+body.desktop .projet .spacer { flex: 1 0 0; height: 100px; min-width: 1px; position: relative; }
+body.desktop .projet .btn-detail { background: var(--bleu); border-radius: 16px; padding: 7px 16px; display: flex; align-items: flex-start; flex: none; }
+body.desktop .projet .btn-detail p { font-weight: 700; font-size: 13px; color: #fff; white-space: nowrap; text-align: left; line-height: normal; }
+body.desktop .projet .desc { font-size: 21px; line-height: 1.6; color: #000; min-width: 100%; }
+body.desktop .projet .role { font-weight: 700; font-size: 18px; color: var(--bleu); white-space: nowrap; line-height: normal; }
+body.desktop .divider { background: var(--bleu-clair); height: 1px; width: 100%; flex: none; position: relative; }
+
+/* FAQ desktop */
+body.desktop .faq { position: relative; width: 100%; height: 949px; background: #fff; overflow: hidden; flex: none; }
+body.desktop .faq .sec-head { position: absolute; left: 104px; top: 128px; }
+body.desktop .faq-row { position: absolute; left: 104px; right: 104px; top: 242px; height: 579px; display: flex; gap: 64px; align-items: center; }
+body.desktop .faq-visuel { width: 300px; height: 420px; flex: none; position: relative; background: #fff; }
+body.desktop .faq-col { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 36px; align-items: flex-start; }
+body.desktop .qa { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }
+body.desktop .qa .q { font-weight: 700; font-size: 28px; color: var(--bleu); white-space: nowrap; line-height: normal; }
+body.desktop .qa .r { font-size: 21px; line-height: 1.6; color: #000; min-width: 100%; display: block; }
+body.desktop .faq-visual { position: absolute; inset: 14.33% 71.96% 8.16% -9.38%; display: flex; align-items: center; justify-content: center; container-type: size; }
+body.desktop .faq-visual .shape { flex: none; height: hypot(-35.8565cqw, 85.5786cqh); width: hypot(64.1435cqw, 14.4214cqh); transform: rotate(17.06deg); position: relative; }
+body.desktop .faq-visual .shape .inner { position: absolute; inset: -2.28% -4.15%; }
+body.desktop .faq-visual img { width: 100%; height: 100%; max-width: none; display: block; }
+
+/* contact desktop */
+body.desktop .contact { width: 100%; background: var(--bleu); height: 605px; padding: 96px 104px 50px; display: flex; flex-direction: column; gap: 40px; align-items: flex-start; }
+body.desktop .contact .index { font-weight: 700; font-size: 20px; color: var(--bleu-clair); white-space: nowrap; line-height: normal; }
+body.desktop .contact-row { display: flex; align-items: center; width: 100%; }
+body.desktop .contact-gauche { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 40px; align-items: flex-start; }
+body.desktop .contact h2 { font-weight: 700; font-size: 72px; color: #fff; line-height: 1.24; white-space: nowrap; }
+body.desktop .contact .lead { font-size: 22px; line-height: 1.6; color: var(--bleu-clair); min-width: 100%; }
+body.desktop .coord { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; font-size: 22px; color: var(--bleu-clair); width: 100%; }
+body.desktop .coord .adresse p { line-height: normal; }
+body.desktop .coord a { display: block; }
+body.desktop .coord a p { line-height: normal; }
+body.desktop .liens { display: flex; gap: 16px; align-items: center; }
+body.desktop .liens a { border: 2px solid #fff; border-radius: 999px; padding: 0 28px; display: flex; align-items: center; flex: none; background: var(--bleu); }
+body.desktop .liens a p { font-size: 18px; color: #fff; white-space: nowrap; text-align: left; line-height: normal; }
+body.desktop .contact .note { font-size: 17px; letter-spacing: 1px; color: var(--bleu-clair); white-space: nowrap; line-height: normal; }
+
+/* bandeau + footer desktop */
+body.desktop .bandeau { width: 1440px; background: var(--bleu); padding: 50px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
+body.desktop .bandeau p { font-size: 22px; color: #fff; text-align: center; letter-spacing: 3px; width: 1200px; height: 24px; line-height: normal; }
+body.desktop .footer { width: 100%; padding: 28px 104px; display: flex; flex-direction: column; align-items: flex-start; }
+body.desktop .footer-row { display: flex; gap: 24px; align-items: center; width: 100%; }
+body.desktop .footer .tagline { flex: 1 0 0; min-width: 1px; font-size: 20px; color: #000; line-height: normal; }
+body.desktop .footer .btn-top { border: 1.5px solid var(--bleu); border-radius: 999px; padding: 10px 18px; display: flex; align-items: center; flex: none; }
+body.desktop .footer .btn-top p { font-size: 14px; color: var(--bleu); white-space: nowrap; text-align: left; line-height: normal; }
+body.desktop .footer .copyright { font-size: 14px; color: var(--bleu); white-space: nowrap; line-height: normal; }
+
+/* ===== Overlays desktop ===== */
+body.desktop .ov-title { left: 56px; top: 44px; font-size: 34px; }
+body.desktop .ov-tag { position: absolute; background: #e7f1fb; border-radius: 999px; padding: 0 14px; display: flex; align-items: flex-start; }
+body.desktop .ov-tag p { font-weight: 700; font-size: 15px; color: #183a5e; white-space: nowrap; line-height: normal; }
+body.desktop .ov-desc { left: 56px; top: 152px; width: 920px; font-size: 15px; }
+body.desktop .ov-desc p { line-height: 23px; }
+body.desktop .ov-role { left: 56px; width: auto; font-size: 13px; white-space: nowrap; }
+body.desktop .ov-close { left: 968px; top: 26px; width: 36px; height: 36px; border-radius: 18px; }
+body.desktop .ov-close p { font-size: 16px; }
+body.desktop .ov-caption { font-size: 15px; letter-spacing: -0.3px; }
+body.desktop .ov-note span, body.desktop .ov-note b { font-size: 8px; }
+body.desktop .ov-note { letter-spacing: -0.152px; }
+body.desktop .overlay-card { border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
