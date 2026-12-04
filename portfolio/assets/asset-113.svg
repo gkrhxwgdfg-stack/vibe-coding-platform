@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="25" height="23.4375" viewBox="0 0 25 23.4375" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Circle">
+<use xlink:href="#stroke0_0_27" fill="white"/>
+<mask id="stroke1_0_27" fill="white">
+<use xlink:href="#stroke0_0_27"/>
+</mask>
+<path d="M25 11.7188C25 18.1908 19.4036 23.4375 12.5 23.4375C5.59644 23.4375 0 18.1908 0 11.7188C0 5.24666 5.59644 0 12.5 0C19.4036 0 25 5.24666 25 11.7188Z" stroke-width="4.1707" stroke="#183A5E" mask="url(#stroke1_0_27)"/>
+</g>
+<defs>
+<path id="stroke0_0_27" d="M25 11.7188C25 18.1908 19.4036 23.4375 12.5 23.4375C5.59644 23.4375 0 18.1908 0 11.7188C0 5.24666 5.59644 0 12.5 0C19.4036 0 25 5.24666 25 11.7188Z"/>
+</defs>
+</svg>
