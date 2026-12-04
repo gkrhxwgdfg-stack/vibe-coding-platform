@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Circle">
+<path d="M39 19C39 29.4934 30.2696 38 19.5 38C8.73045 38 0 29.4934 0 19C0 8.50659 8.73045 0 19.5 0C30.2696 0 39 8.50659 39 19Z" fill="#A024FF"/>
+<mask id="stroke0_0_31" fill="white">
+<path d="M39 19C39 29.4934 30.2696 38 19.5 38C8.73045 38 0 29.4934 0 19C0 8.50659 8.73045 0 19.5 0C30.2696 0 39 8.50659 39 19Z"/>
+</mask>
+<path d="M39 19C39 29.4934 30.2696 38 19.5 38C8.73045 38 0 29.4934 0 19C0 8.50659 8.73045 0 19.5 0C30.2696 0 39 8.50659 39 19Z" stroke-width="4.1707" stroke="#183A5E" mask="url(#stroke0_0_31)"/>
+</g>
+</svg>
