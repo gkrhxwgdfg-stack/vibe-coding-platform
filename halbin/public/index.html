@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halbin</title>
+<meta name="description" content="Halbin — pose ta question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/halbin.css">
+</head>
+<body>
+
+<header class="barre">
+  <div class="marque">Halbin</div>
+  <div class="modes" id="modes" role="radiogroup" aria-label="Mode de réponse">
+    <span class="glissiere" id="glissiere" aria-hidden="true"></span>
+    <button type="button" class="mode" role="radio" aria-checked="true"  data-mode="strict">Strict</button>
+    <button type="button" class="mode" role="radio" aria-checked="false" data-mode="pif">Pif</button>
+  </div>
+</header>
+
+<main class="scene">
+  <div class="presence" id="presence">
+    <div class="halo" id="halo" aria-hidden="true"></div>
+    <svg id="forme" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <g id="lobes"></g>
+    </svg>
+  </div>
+
+  <p class="accueil" id="accueil">Pose ta question.</p>
+
+  <form class="question" id="formulaire" autocomplete="off">
+    <input id="champ" type="text" name="question" aria-label="Ta question" placeholder="Une question fermée…" maxlength="500">
+    <button id="micro" type="button" aria-label="Question vocale">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path class="grain-micro" d="M12 3.6c3.1 0 5.4 2.4 5.4 5.5 0 3.6-2.6 8.4-5.4 8.4S6.6 12.7 6.6 9.1C6.6 6 8.9 3.6 12 3.6Z"/>
+      </svg>
+    </button>
+    <button id="envoi" type="submit" aria-label="Poser la question">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </form>
+
+  <button id="autre" type="button" class="autre">Poser une autre question</button>
+</main>
+
+<footer class="pied">Halbin. Un compagnon GTB &amp; CO.</footer>
+
+<script src="/halbin.js"></script>
+</body>
+</html>
