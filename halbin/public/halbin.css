@@ -1,0 +1,354 @@
+/* ==================================================================
+   Halbin — la brume. Fond #F4F2ED, encre #34383D, grain papier 2–3 %,
+   bords diffus partout, aucune ombre dure, aucun néon, aucun aplati.
+   Shrikhand : le nom et l'accueil uniquement. Inter : tout le reste.
+   Aucun mot de réponse n'est jamais écrit.
+   ================================================================== */
+
+:root {
+  --brume: #F4F2ED;
+  --encre: #34383D;
+  --encre-06: rgba(52, 56, 61, 0.06);
+  --encre-10: rgba(52, 56, 61, 0.10);
+  --encre-16: rgba(52, 56, 61, 0.16);
+  --encre-40: rgba(52, 56, 61, 0.40);
+  --voile: rgba(255, 255, 255, 0.55);
+  --saison: #7FA35B;          /* teinte de saison (mise à jour par halbin.js) */
+  --saison-voile: rgba(127, 163, 91, 0.16);
+  --shrikhand: "Shrikhand", "Inter", system-ui, serif;
+  --inter: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--brume);
+  color: var(--encre);
+  font-family: var(--inter);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Lumière très douce : la brume vit toujours légèrement */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 42% at 50% -10%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 90% 30% at 50% 112%, rgba(124, 90, 67, 0.05), rgba(124, 90, 67, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Matière : grain papier 2,5 % sur toutes les surfaces */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 240px 240px;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- Barre ---------- */
+
+.barre {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+  height: 60px;
+  flex: none;
+}
+
+.marque {
+  font-family: var(--shrikhand);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--encre);
+}
+
+/* Sélecteur de mode : deux rectangles arrondis, étiquettes Inter petites capitales */
+.modes {
+  position: relative;
+  display: flex;
+  background: var(--encre-06);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.glissiere {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  background: var(--encre);
+  border-radius: 8px;
+  will-change: transform;
+}
+
+.mode {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 96px;
+  text-align: center;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--inter);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em; /* compense l'espace finale du letter-spacing : texte optiquement centré */
+  text-transform: uppercase;
+  color: var(--encre);
+  cursor: pointer;
+  transition: color 200ms ease-out;
+}
+
+.mode[aria-checked="true"] { color: var(--brume); }
+.mode:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Scène ---------- */
+
+.scene {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0 1.5rem;
+}
+
+/* ---------- La présence ---------- */
+
+.presence {
+  position: relative;
+  width: min(380px, 56vh);
+  height: min(380px, 56vh);
+  flex: none;
+}
+
+#forme {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(330px, 48vh);
+  height: min(330px, 48vh);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(46px);
+  opacity: 0.14;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* ---------- Accueil (Shrikhand, voix signature) ---------- */
+
+.accueil {
+  margin: 0.6rem 0 0;
+  font-family: var(--shrikhand);
+  font-weight: 400;
+  font-size: clamp(24px, 4.6vw, 34px);
+  line-height: 1.25;
+  color: var(--encre);
+  min-height: 1.25em;
+  text-align: center;
+  padding: 0 1rem;
+  transition: opacity 400ms ease-out;
+}
+
+.accueil.veil { opacity: 0; }
+
+/* ---------- Champ de saisie : écrit dans la brume ---------- */
+
+.question {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+  align-self: center;
+  margin-inline: auto;
+  width: min(560px, calc(100% - 40px));
+  max-width: 100%;
+}
+
+#champ {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: var(--voile);
+  border-radius: 12px;
+  font-family: var(--inter);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--encre);
+  caret-color: var(--encre);
+  padding: 0.85rem 1.3rem;
+  transition: background 250ms ease-out;
+}
+
+#champ::placeholder { color: var(--encre-40); }
+#champ:focus { outline: none; background: rgba(255, 255, 255, 0.75); }
+#champ:read-only { opacity: 0.55; }
+
+/* ---------- Microphone : conteneur rectangulaire arrondi, icône en goutte organique ---------- */
+
+#micro {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  cursor: pointer;
+  color: var(--encre);
+  background: var(--encre-06);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms ease-out, background 250ms ease-out;
+}
+
+#micro:hover { transform: scale(1.06); }
+#micro:focus-visible { outline: 2px solid var(--encre); outline-offset: 3px; }
+#micro .grain-micro { fill: currentColor; opacity: 0.75; }
+
+/* Ondulations concentriques pendant l'écoute */
+#micro::before,
+#micro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--encre);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#micro.ecoute::before { animation: onde 1.6s ease-out infinite; }
+#micro.ecoute::after  { animation: onde 1.6s ease-out 0.8s infinite; }
+#micro.ecoute { background: var(--saison-voile); }
+
+@keyframes onde {
+  0%   { transform: scale(1);    opacity: 0.45; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+/* ---------- Bouton d'envoi : rectangle arrondi, teinte de saison en voile ---------- */
+
+#envoi {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  cursor: pointer;
+  color: var(--encre);
+  background: var(--saison-voile);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 200ms ease-out, transform 200ms ease-out, background 250ms ease-out;
+}
+#envoi:hover { transform: scale(1.03); transition: transform 200ms ease-out, background 250ms ease-out; }
+#envoi:active { transform: scale(0.96); }
+#envoi:focus-visible { outline: 2px solid var(--encre); outline-offset: 3px; }
+
+/* À l'envoi : le bouton se dissout dans la forme */
+#envoi.fondu {
+  opacity: 0;
+  transform: scale(1.6);
+  filter: blur(6px);
+  transition: opacity 450ms ease-out, transform 450ms ease-out, filter 450ms ease-out;
+  pointer-events: none;
+}
+
+/* ---------- Bouton secondaire unique ---------- */
+
+.autre {
+  margin-top: 1rem;
+  border: 0;
+  background: transparent;
+  font-family: var(--inter);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-indent: 0.04em;
+  color: var(--encre-40);
+  cursor: pointer;
+  padding: 0.5rem 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease-out, color 200ms ease-out;
+}
+
+.autre.visible { opacity: 1; pointer-events: auto; }
+.autre:hover { color: var(--encre); }
+.autre:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Pied de page : une ligne ---------- */
+
+.pied {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  text-align: center;
+  padding: 1.1rem 1.25rem;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-indent: 0.05em;
+  color: var(--encre);
+  opacity: 0.45;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .presence { width: min(280px, 52vh); height: min(280px, 52vh); }
+  .halo { width: min(245px, 45vh); height: min(245px, 45vh); }
+  .marque { font-size: 21px; }
+  #champ { font-size: 16px; }
+}
+
+/* ---------- prefers-reduced-motion : plus de battements, fondus d'opacité doux ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #forme, #lobes path, .halo, .accueil, #envoi, #micro, .autre {
+    transition: opacity 300ms ease-out, fill 300ms ease-out, transform 300ms ease-out;
+  }
+  #micro.ecoute::before, #micro.ecoute::after { animation: none; opacity: 0; }
+  #envoi:hover { transform: none; }
+}
