@@ -61,15 +61,22 @@ async function activerFamille(familyId: string, expiresAt: Date) {
     .eq('id', familyId)
 }
 
-/** Date d'expiration d'un abonnement Stripe : fin de la période en cours. */
+/** Date d'expiration d'un abonnement Stripe : fin de la période en cours.
+ *  Pendant un essai gratuit (status=trialing), current_period_end = fin de
+ *  l'essai : on ajoute alors la durée payée pour couvrir essai + 1ʳᵉ période. */
 async function expirationAbonnement(subscriptionId: string) {
   const sub = await stripe.subscriptions.retrieve(subscriptionId)
-  return {
-    expiresAt: new Date(sub.current_period_end * 1000),
-    intervalMonths: sub.items.data[0]?.price.recurring?.interval === 'month'
+  const intervalMonths =
+    sub.items.data[0]?.price.recurring?.interval === 'month'
       ? sub.items.data[0].price.recurring!.interval_count ?? 1
-      : 12,
+      : 12
+  let expiresAt = new Date(sub.current_period_end * 1000)
+  if (sub.status === 'trialing' && sub.trial_end) {
+    const trialEnd = new Date(sub.trial_end * 1000)
+    expiresAt = new Date(trialEnd)
+    expiresAt.setMonth(expiresAt.getMonth() + intervalMonths)
   }
+  return { expiresAt, intervalMonths }
 }
 
 Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
