@@ -14,6 +14,10 @@
 --      (qui a fait quoi, quand) — lisible/inscriptible par les
 --      seuls admins.
 --   5. Storage : l'admin liste et supprime les photos.
+--
+-- Migration IDEMPOTENTE : chaque policy est précédée de
+-- "drop policy if exists", la migration peut être réexécutée
+-- sans erreur 42710 (utile après un run partiel).
 -- ============================================================
 
 -- ---------- 1. Colonne rôle admin ----------
@@ -53,98 +57,122 @@ create policy "profiles_update_self"
 -- ---------- 4. Policies admin (lecture globale + modération) ----------
 
 -- families : lecture, renommage, suppression (modération)
+drop policy if exists "families_select_admin" on public.families;
 create policy "families_select_admin"
   on public.families for select to authenticated
   using (public.is_admin());
+drop policy if exists "families_update_admin" on public.families;
 create policy "families_update_admin"
   on public.families for update to authenticated
   using (public.is_admin())
   with check (public.is_admin());
+drop policy if exists "families_delete_admin" on public.families;
 create policy "families_delete_admin"
   on public.families for delete to authenticated
   using (public.is_admin());
 
 -- profiles : lecture globale, mise à jour (rôle, famille), pas de delete
 -- (la suppression d'un compte passe par la fonction edge delete-account)
+drop policy if exists "profiles_select_admin" on public.profiles;
 create policy "profiles_select_admin"
   on public.profiles for select to authenticated
   using (public.is_admin());
+drop policy if exists "profiles_update_admin" on public.profiles;
 create policy "profiles_update_admin"
   on public.profiles for update to authenticated
   using (public.is_admin())
   with check (public.is_admin());
 
 -- invitations : lecture + révocation
+drop policy if exists "invitations_select_admin" on public.invitations;
 create policy "invitations_select_admin"
   on public.invitations for select to authenticated
   using (public.is_admin());
+drop policy if exists "invitations_delete_admin" on public.invitations;
 create policy "invitations_delete_admin"
   on public.invitations for delete to authenticated
   using (public.is_admin());
 
 -- recipes : lecture globale + suppression (modération)
+drop policy if exists "recipes_select_admin" on public.recipes;
 create policy "recipes_select_admin"
   on public.recipes for select to authenticated
   using (public.is_admin());
+drop policy if exists "recipes_delete_admin" on public.recipes;
 create policy "recipes_delete_admin"
   on public.recipes for delete to authenticated
   using (public.is_admin());
 
 -- favorites : lecture + suppression
+drop policy if exists "favorites_select_admin" on public.favorites;
 create policy "favorites_select_admin"
   on public.favorites for select to authenticated
   using (public.is_admin());
+drop policy if exists "favorites_delete_admin" on public.favorites;
 create policy "favorites_delete_admin"
   on public.favorites for delete to authenticated
   using (public.is_admin());
 
 -- recipe_comments : lecture + suppression (modération DSA)
+drop policy if exists "recipe_comments_select_admin" on public.recipe_comments;
 create policy "recipe_comments_select_admin"
   on public.recipe_comments for select to authenticated
   using (public.is_admin());
+drop policy if exists "recipe_comments_delete_admin" on public.recipe_comments;
 create policy "recipe_comments_delete_admin"
   on public.recipe_comments for delete to authenticated
   using (public.is_admin());
 
 -- recipe_cooks : lecture + suppression
+drop policy if exists "recipe_cooks_select_admin" on public.recipe_cooks;
 create policy "recipe_cooks_select_admin"
   on public.recipe_cooks for select to authenticated
   using (public.is_admin());
+drop policy if exists "recipe_cooks_delete_admin" on public.recipe_cooks;
 create policy "recipe_cooks_delete_admin"
   on public.recipe_cooks for delete to authenticated
   using (public.is_admin());
 
 -- family_members / family_events / family_generations / event_recipes :
 -- lecture globale + suppression (modération)
+drop policy if exists "family_members_select_admin" on public.family_members;
 create policy "family_members_select_admin"
   on public.family_members for select to authenticated
   using (public.is_admin());
+drop policy if exists "family_members_delete_admin" on public.family_members;
 create policy "family_members_delete_admin"
   on public.family_members for delete to authenticated
   using (public.is_admin());
 
+drop policy if exists "family_events_select_admin" on public.family_events;
 create policy "family_events_select_admin"
   on public.family_events for select to authenticated
   using (public.is_admin());
+drop policy if exists "family_events_delete_admin" on public.family_events;
 create policy "family_events_delete_admin"
   on public.family_events for delete to authenticated
   using (public.is_admin());
 
+drop policy if exists "family_generations_select_admin" on public.family_generations;
 create policy "family_generations_select_admin"
   on public.family_generations for select to authenticated
   using (public.is_admin());
+drop policy if exists "family_generations_delete_admin" on public.family_generations;
 create policy "family_generations_delete_admin"
   on public.family_generations for delete to authenticated
   using (public.is_admin());
 
+drop policy if exists "event_recipes_select_admin" on public.event_recipes;
 create policy "event_recipes_select_admin"
   on public.event_recipes for select to authenticated
   using (public.is_admin());
+drop policy if exists "event_recipes_delete_admin" on public.event_recipes;
 create policy "event_recipes_delete_admin"
   on public.event_recipes for delete to authenticated
   using (public.is_admin());
 
 -- family_waitlist : lecture globale
+drop policy if exists "waitlist_select_admin" on public.family_waitlist;
 create policy "waitlist_select_admin"
   on public.family_waitlist for select to authenticated
   using (public.is_admin());
@@ -167,12 +195,14 @@ create index if not exists admin_audit_log_created_idx on public.admin_audit_log
 alter table public.admin_audit_log enable row level security;
 
 -- Seuls les admins lisent le journal…
+drop policy if exists "audit_select_admin" on public.admin_audit_log;
 create policy "audit_select_admin"
   on public.admin_audit_log for select to authenticated
   using (public.is_admin());
 
 -- …et seuls les admins y inscrivent, en leur propre nom uniquement
 -- (l'admin_id ne peut pas être falsifié : il doit valoir auth.uid()).
+drop policy if exists "audit_insert_admin" on public.admin_audit_log;
 create policy "audit_insert_admin"
   on public.admin_audit_log for insert to authenticated
   with check (public.is_admin() and admin_id = auth.uid());
@@ -182,10 +212,12 @@ create policy "audit_insert_admin"
 
 -- ---------- 6. Storage : admin liste et supprime les photos ----------
 
+drop policy if exists "photos_select_admin" on storage.objects;
 create policy "photos_select_admin"
   on storage.objects for select to authenticated
   using (public.is_admin());
 
+drop policy if exists "photos_delete_admin" on storage.objects;
 create policy "photos_delete_admin"
   on storage.objects for delete to authenticated
   using (public.is_admin());
