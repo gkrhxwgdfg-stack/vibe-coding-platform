@@ -55,7 +55,7 @@ export function MentionsLegalesPage() {
         {' '}(Gaspar Truchon-Bartès), 8 rue de la Cité, 51200 Épernay — entrepreneur individuel (micro-entreprise GTB&CO), immatriculé au registre national des entreprises sous le numéro
         {' '}SIRET 132 928 409 00011.<br />
         Contact : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.<br />
-        Téléphone : [numéro de téléphone à compléter] (obligation LCEN pour un éditeur
+        Téléphone : <a href="tel:+33784188365">07 84 18 83 65</a> (obligation LCEN pour un éditeur
         personne physique).
       </p>
       <H2>Directeur de la publication</H2>
