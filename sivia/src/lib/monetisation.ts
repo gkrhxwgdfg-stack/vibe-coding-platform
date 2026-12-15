@@ -12,6 +12,9 @@
  */
 
 export type FamilyPlan = 'gratuit' | 'essai' | 'actif' | 'expire'
+
+/** Durée unique de l'essai gratuit (app + Stripe) : 7 jours. */
+export const ESSAI_JOURS = 7
 export type PlanSource = 'essai' | 'paiement' | 'cadeau'
 
 /** État du plan d'une famille (colonnes de `families`) */

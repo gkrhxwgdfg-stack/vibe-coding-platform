@@ -8,6 +8,7 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { cn } from '@/lib/utils'
 import { lienPaiement, paiementOuvert } from '@/lib/paiement'
 import {
+  ESSAI_JOURS,
   PRIX,
   eur,
   marquerPaywallVu,
@@ -90,7 +91,7 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
     if (!family || busy) return
     setBusy(true)
     setErreur(null)
-    // Essai de 2 semaines, sans carte — le serveur fixe les dates (guard SQL)
+    // Essai de 7 jours, sans carte — le serveur fixe les dates (guard SQL, migration 0019)
     const { error } = await supabase.from('families').update({ plan: 'essai' }).eq('id', family.id)
     setBusy(false)
     if (error) {
@@ -362,6 +363,11 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
                     {duree === 'annuel' ? `${eur(PRIX.annuel)} / an` : `${eur(PRIX.mensuel)} / mois`}
                   </Button>
                 )}
+                {paiementOuvert(duree) && (
+                  <p className="text-center text-encre-doux/80 text-xs">
+                    {ESSAI_JOURS} jours d’essai offerts — aucun prélèvement avant la fin de l’essai · annulable en 2 clics
+                  </p>
+                )}
                 {!dejaEssai ? (
                   <Button
                     size="lg"
@@ -370,7 +376,7 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
                     onClick={ouvrirEssai}
                     disabled={busy}
                   >
-                    {busy ? 'Un instant…' : 'Essayer 2 semaines — sans carte'}
+                    {busy ? 'Un instant…' : `Essayer ${ESSAI_JOURS} jours — sans carte`}
                   </Button>
                 ) : (
                   <p className="text-center text-encre-doux text-sm">
