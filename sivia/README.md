@@ -209,6 +209,15 @@ Dans Supabase (**Authentication → URL Configuration**), mettez :
 - **Site URL** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/`
 - **Redirect URLs** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/**`
 
+## Déploiement automatique des fonctions edge (zéro commande locale)
+
+Le workflow [`.github/workflows/deploy-supabase-functions.yml`](../.github/workflows/deploy-supabase-functions.yml)
+déploie **toutes** les fonctions `sivia/supabase/functions/*` sur Supabase à chaque
+push sur `main`. Prérequis unique : un secret GitHub `SUPABASE_ACCESS_TOKEN`
+(token créé sur https://supabase.com/dashboard/account/tokens).
+Les secrets des fonctions (`RESEND_API_KEY`, `STRIPE_SECRET_KEY`, …) se posent
+une seule fois à la main (`supabase secrets set ...`) : ils sont lus à l'exécution.
+
 ## E-mails (invitations, auth, reçus)
 
 Trois canaux d'e-mail, trois configurations :

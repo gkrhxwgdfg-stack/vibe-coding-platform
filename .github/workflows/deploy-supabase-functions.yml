@@ -1,0 +1,43 @@
+# Déploiement automatique des fonctions edge Supabase à chaque push sur main.
+# Plus besoin de CLI local : tout se fait ici, depuis le code du dépôt.
+#
+# Prérequis (une seule fois, 2 minutes) :
+#   1. Créer un access token Supabase : https://supabase.com/dashboard/account/tokens
+#   2. GitHub > Settings > Secrets and variables > Actions > New repository secret
+#      Nom : SUPABASE_ACCESS_TOKEN   Valeur : <le token>
+#   Les secrets des fonctions (RESEND_API_KEY, STRIPE_*, etc.) se posent UNE
+#   SEULE FOIS à la main : supabase secrets set ... --project-ref dnpjbvjonwrovyqjrmnw
+#   (ils sont lus à l'exécution, pas au déploiement).
+name: Déployer les fonctions Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sivia/supabase/functions/**'
+      - '.github/workflows/deploy-supabase-functions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-functions-sivia
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Déployer toutes les fonctions edge
+        working-directory: sivia
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy --remote dnpjbvjonwrovyqjrmnw --no-verify-jwt
