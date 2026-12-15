@@ -49,8 +49,6 @@ async function activerFamille(familyId: string, expiresAt: Date) {
     .eq('id', familyId)
     .single()
   const actuel = data?.plan_expires_at ? new Date(data.plan_expires_at) : null
-  // Le renouvellement part de la fin courante si elle est encore future.
-  const base = actuel && actuel > new Date() ? actuel : new Date()
   if (actuel && actuel >= expiresAt) return // déjà couvert : idempotence
   await supabase
     .from('families')
@@ -86,7 +84,7 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
       undefined,
       cryptoProvider,
     )
-  } catch (_err) {
+  } catch {
     return new Response('Signature webhook invalide', { status: 400 })
   }
 

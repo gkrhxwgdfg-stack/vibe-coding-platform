@@ -20,6 +20,19 @@ export interface Profile {
   /** Lien dans la famille : « maman », « papi », « cousine Léa »… */
   family_role: string | null
   family_id: string | null
+  /** Rôle administrateur de la plateforme (panneau d'administration) */
+  is_admin: boolean
+  created_at: string
+}
+
+/** Ligne du journal d'audit des actions d'administration */
+export interface AdminAuditEntry {
+  id: string
+  admin_id: string
+  action: string
+  target_type: string | null
+  target_id: string | null
+  detail: string | null
   created_at: string
 }
 

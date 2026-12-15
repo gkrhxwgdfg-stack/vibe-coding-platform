@@ -2,6 +2,9 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
+import { RequireAdmin } from '@/components/layout/RequireAdmin'
+import { AdminLayout } from '@/components/layout/AdminLayout'
+import { ADMIN_ROUTE } from '@/lib/paths'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { Spinner } from '@/components/ui/Spinner'
@@ -26,6 +29,14 @@ const FamilyPage = lazy(() => import('@/pages/FamilyPage').then((m) => ({ defaul
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const DiagnosticPage = lazy(() => import('@/pages/DiagnosticPage').then((m) => ({ default: m.DiagnosticPage })))
+// Zone d'administration : adresse originale (ADMIN_ROUTE), hors coque familiale,
+// jamais liée depuis l'interface utilisateur — voir RequireAdmin.
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })))
+const AdminFamiliesPage = lazy(() => import('@/pages/admin/AdminFamiliesPage').then((m) => ({ default: m.AdminFamiliesPage })))
+const AdminRecipesPage = lazy(() => import('@/pages/admin/AdminRecipesPage').then((m) => ({ default: m.AdminRecipesPage })))
+const AdminCommentsPage = lazy(() => import('@/pages/admin/AdminCommentsPage').then((m) => ({ default: m.AdminCommentsPage })))
+const AdminMembersPage = lazy(() => import('@/pages/admin/AdminMembersPage').then((m) => ({ default: m.AdminMembersPage })))
+const AdminAuditPage = lazy(() => import('@/pages/admin/AdminAuditPage').then((m) => ({ default: m.AdminAuditPage })))
 
 function PageLoader() {
   return <Spinner label="On charge la page…" />
@@ -65,6 +76,19 @@ export function App() {
             <Route path="/favoris" element={<FavoritesPage />} />
             <Route path="/famille" element={<FamilyPage />} />
             <Route path="/profil" element={<ProfilePage />} />
+          </Route>
+        </Route>
+
+        {/* Zone d'administration : adresse originale + rôle is_admin requis.
+            Un non-admin y est renvoyé vers /404 (l'existence de la zone reste cachée). */}
+        <Route element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route path={ADMIN_ROUTE} element={<AdminDashboardPage />} />
+            <Route path={`${ADMIN_ROUTE}/familles`} element={<AdminFamiliesPage />} />
+            <Route path={`${ADMIN_ROUTE}/recettes`} element={<AdminRecipesPage />} />
+            <Route path={`${ADMIN_ROUTE}/commentaires`} element={<AdminCommentsPage />} />
+            <Route path={`${ADMIN_ROUTE}/membres`} element={<AdminMembersPage />} />
+            <Route path={`${ADMIN_ROUTE}/journal`} element={<AdminAuditPage />} />
           </Route>
         </Route>
 

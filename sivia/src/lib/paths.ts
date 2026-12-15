@@ -17,3 +17,12 @@ export function appUrl(path: string): string {
 export function invitationLink(token: string): string {
   return appUrl(`/invitation?token=${token}`)
 }
+
+/**
+ * Adresse ORIGINALE de l'administration — volontairement longue et peu
+ * devinable (« l'arrière-cuisine » + identifiant), jamais affichée ni
+ * générée dans l'interface utilisateur. La sécurité repose sur le cumul :
+ * adresse secrète + authentification + rôle `profiles.is_admin`
+ * (vérifié côté client ET côté serveur par la RLS Supabase).
+ */
+export const ADMIN_ROUTE = '/arriere-cuisine-7f3a9d'

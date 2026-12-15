@@ -29,6 +29,31 @@ de génération en génération.
 Toute la sécurité repose sur la **Row Level Security (RLS)** de Supabase :
 chaque groupe familial ne peut lire et écrire **que ses propres données**.
 L'application vérifie également la famille côté client avant chaque requête.
+Les en-têtes de sécurité (nosniff, anti-clickjacking, referrer, permissions)
+sont posés via `vercel.json`. Aucune clé secrète n'est embarquée côté
+client (`.env` est ignoré par git, voir `.env.example`).
+
+### Administration (« l'arrière-cuisine »)
+
+Un panneau d'administration existe à une **adresse originale et non publiée**
+(définie dans `src/lib/paths.ts` → `ADMIN_ROUTE`), hors de la coque familiale
+et jamais lié depuis l'interface utilisateur :
+
+- **Accès** : authentification + rôle `profiles.is_admin = true`. Un visiteur
+  non admin est renvoyé vers `/404` (l'existence de la zone reste cachée).
+- **Rôle côté serveur** : migration `0018_admin_panel.sql` — fonction
+  `public.is_admin()`, policies RLS `*_admin` (lecture globale, suppression pour
+  modération), et durcissement de `profiles_update_self` pour empêcher toute
+  auto-promotion (`is_admin` ne peut changer que via un admin existant).
+- **Journal** : chaque action de modération est inscrite dans
+  `admin_audit_log` (table immuable côté client : lecture/insert admin uniquement).
+- **Nommer le premier admin** (SQL Editor Supabase) :
+  ```sql
+  update public.profiles set is_admin = true where id = '<auth.uid() de l'admin>';
+  ```
+- **Contrôle total** : tableau de bord (chiffres clés), familles (membres,
+  suppression), recettes (filtre + suppression), commentaires (modération
+  DSA), membres (nomination/retrait admin, retrait de famille), journal d'audit.
 
 ### Design — système graphique « Farine & Blé »
 

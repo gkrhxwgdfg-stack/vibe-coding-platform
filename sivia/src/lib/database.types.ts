@@ -6,6 +6,36 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export interface Database {
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          id: string
+          admin_id: string
+          action: string
+          target_type: string | null
+          target_id: string | null
+          detail: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          admin_id: string
+          action: string
+          target_type?: string | null
+          target_id?: string | null
+          detail?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          admin_id?: string
+          action?: string
+          target_type?: string | null
+          target_id?: string | null
+          detail?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       families: {
         Row: {
           id: string
@@ -48,6 +78,7 @@ export interface Database {
           stamp_emoji: string
           family_role: string | null
           family_id: string | null
+          is_admin: boolean
           created_at: string
         }
         Insert: {
@@ -58,6 +89,7 @@ export interface Database {
           stamp_emoji?: string
           family_role?: string | null
           family_id?: string | null
+          is_admin?: boolean
           created_at?: string
         }
         Update: {
@@ -68,6 +100,7 @@ export interface Database {
           stamp_emoji?: string
           family_role?: string | null
           family_id?: string | null
+          is_admin?: boolean
           created_at?: string
         }
         Relationships: [

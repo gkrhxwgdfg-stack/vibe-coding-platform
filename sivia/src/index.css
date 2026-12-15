@@ -788,6 +788,39 @@ html.reading-xl .card-pad {
 }
 
 /* ============================================================
+   Panneau d'administration (« l'arrière-cuisine ») — thème encre
+   profonde, texte papier : contraste AA conservé, ambiance distincte.
+   ============================================================ */
+@utility admin-card {
+  background-color: rgba(250, 245, 234, 0.06);
+  border: 1.5px solid rgba(250, 245, 234, 0.16);
+  border-radius: var(--sivia-radius);
+}
+
+/* Soulèvement doux d'une carte au survol (bibliothèque, admin) */
+@utility card-hover {
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 250ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hover {
+    transition: none;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+}
+
+/* ============================================================
    Contrastes renforcés (Windows « contraste élevé », besoins
    visuels spécifiques) : papier plein, filets et cadres appuyés.
    ============================================================ */

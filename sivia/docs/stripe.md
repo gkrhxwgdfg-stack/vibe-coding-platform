@@ -20,8 +20,11 @@ le webhook. Tant que ce n'est pas fait, le paywall garde son parcours actuel
 
 ## Étapes (≈ 15 minutes)
 
-1. **Compte Stripe** : https://dashboard.stripe.com/register (mode test
-   d'abord, puis activation du compte réel).
+1. **Compte Stripe** : le compte est ouvert **au nom de l'entreprise
+   (GTB&CO, micro-entreprise de Gaspar Truchon-Bartès)** — jamais au nom
+   d'une personne, conformément aux mentions légales du site. Mode test
+   d'abord, puis activation du compte réel (pièce d'identité de
+   l'entreprise, RIB professionnel).
 
 2. **Créer les deux liens de paiement** (Dashboard > Payment links >
    + New) :
@@ -37,6 +40,9 @@ le webhook. Tant que ce n'est pas fait, le paywall garde son parcours actuel
      (GitHub : Settings > Secrets and variables > Actions > **Variables** ;
      Vercel : Settings > Environment Variables).
    - Ou directement dans `src/lib/paiement.ts` (`LIENS_DIRECTS`).
+   - ⚠️ Remplacer impérativement les liens **test** actuellement en dur dans
+     `LIENS_DIRECTS` par les liens **live** du compte entreprise avant le
+     lancement public.
 
 4. **Déployer le webhook** (Supabase CLI) :
    ```bash
