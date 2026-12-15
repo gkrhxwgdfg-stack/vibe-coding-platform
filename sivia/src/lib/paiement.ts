@@ -17,8 +17,10 @@
  * (essai sans carte + liste d'attente). Voir docs/stripe.md.
  */
 
-/** Liens de paiement (mode test). Passer en variables d'environnement
- *  VITE_STRIPE_LINK_ANNUEL / VITE_STRIPE_LINK_MENSUEL pour le mode live. */
+/** Liens de paiement (mode test, à remplacer par les liens live du compte
+ *  Stripe de l'entreprise GTB&CO avant le lancement public — voir docs/stripe.md).
+ *  En production, passer par les variables d'environnement
+ *  VITE_STRIPE_LINK_ANNUEL / VITE_STRIPE_LINK_MENSUEL. */
 const LIENS_DIRECTS: { annuel: string | null; mensuel: string | null } = {
   annuel: 'https://buy.stripe.com/test_cNi4gA3O04qy7qc2B7dnW00',
   mensuel: 'https://buy.stripe.com/test_cNi6oI2JWf5ch0Ma3zdnW01',
