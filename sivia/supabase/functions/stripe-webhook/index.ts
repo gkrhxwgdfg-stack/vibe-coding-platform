@@ -93,15 +93,28 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
       const session = event.data.object as Stripe.Checkout.Session
       // client_reference_id = id de la famille (posé par l'app, src/lib/paiement.ts)
       const familyId = session.client_reference_id
+      console.log('checkout.session.completed', {
+        event: event.id,
+        session: session.id,
+        familyId,
+        mode: session.mode,
+        payment_status: session.payment_status,
+        subscription: session.subscription,
+      })
       if (familyId && typeof session.subscription === 'string') {
         const { expiresAt } = await expirationAbonnement(session.subscription)
         await activerFamille(familyId, expiresAt)
         // Le lien de paiement est partagé entre familles : on persiste la
         // famille sur l'abonnement pour que les renouvellements
         // (invoice.payment_succeeded) la retrouvent sans client_reference_id.
-        await stripe.subscriptions.update(session.subscription, {
-          metadata: { family_id: familyId },
-        })
+        // Non bloquant : si ça échoue, le renouvellement reste tracé par invoice.
+        try {
+          await stripe.subscriptions.update(session.subscription, {
+            metadata: { family_id: familyId },
+          })
+        } catch (metaErr) {
+          console.error('metadata abonnement non écrite (non bloquant):', metaErr)
+        }
       } else if (familyId && session.mode === 'payment') {
         // Paiement unique (ex. le livre imprimé) : rien à activer côté plan.
         console.log('Paiement unique reçu pour la famille', familyId)
@@ -124,8 +137,8 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
       }
     }
   } catch (err) {
-    console.error('Webhook Sivia :', err)
-    // 500 : Stripe réessaie automatiquement.
+    console.error('Webhook Sivia : erreur sur event', event.id, event.type, err)
+    // 500 : Stripe réessaie automatiquement (le log ci-dessus donne la cause exacte).
     return new Response('Erreur interne', { status: 500 })
   }
 

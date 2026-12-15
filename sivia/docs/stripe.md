@@ -64,6 +64,23 @@ le webhook. Tant que ce n'est pas fait, le paywall garde son parcours actuel
    paywall, vérifier dans Supabase (Table editor > families) que
    `plan = actif`, `plan_source = paiement`.
 
+## Retour automatique dans l'app après paiement (OBLIGATOIRE)
+
+Sans réglage, Stripe reste sur sa page « Merci » : l'utilisateur ne revient pas
+sur Sivia. À configurer sur **chaque Payment Link** (mode Live ET Test) :
+
+- **Où** : https://dashboard.stripe.com/payment-links (mode concerné) → clic sur le lien → « Modifier »
+- Section **« Après le paiement »** → « Rediriger vers une page » → URL :
+  `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/` (ou le futur domaine)
+- Enregistrer.
+
+## Dépannage webhook (erreurs 400/500)
+
+- 400 = signature invalide → `STRIPE_WEBHOOK_SECRET` ne correspond pas à la destination (test vs live)
+- 500 = erreur interne de la fonction → lire le log exact :
+  **Où** : https://supabase.com/dashboard/project/dnpjbvjonwrovyqjrmnw/functions → `stripe-webhook` → **Logs**
+  (la fonction logue désormais l'id d'événement et le détail de l'erreur)
+
 ## Notes
 
 - Un seul paieur par famille : le plan est posé sur la ligne `families`,
