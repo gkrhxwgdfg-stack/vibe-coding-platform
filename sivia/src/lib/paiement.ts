@@ -17,14 +17,20 @@
  * (essai sans carte + liste d'attente). Voir docs/stripe.md.
  */
 
-/** Liens de paiement : UNIQUEMENT via les variables d'environnement du build
- *  VITE_STRIPE_LINK_ANNUEL / VITE_STRIPE_LINK_MENSUEL (liens live du compte Stripe
- *  de l'entreprise GTB&CO — voir docs/stripe.md). Aucun lien en dur dans le code :
- *  tant qu'aucune variable n'est définie, le paywall garde le parcours essai
- *  + liste d'attente, rien ne casse. */
+/** Liens de paiement Stripe (Payment Links) du compte entreprise GTB&CO.
+ *  Un Payment Link est PUBLIC par conception (il est destiné à être ouvert
+ *  depuis l'app) : le mettre ici n'expose aucun secret. Les variables
+ *  d'environnement VITE_STRIPE_LINK_ANNUEL / VITE_STRIPE_LINK_MENSUEL
+ *  (Vercel, GitHub Actions) priment sur ces valeurs si elles sont définies.
+ *  Sans aucun lien, le paywall garde le parcours essai + liste d'attente. */
+const LIENS_DIRECTS: { annuel: string | null; mensuel: string | null } = {
+  annuel: 'https://buy.stripe.com/9B66oHaAx5cQ0rZ4xDgbm01',
+  mensuel: 'https://buy.stripe.com/14AeVd0ZX7kY6Qn2pvgbm00',
+}
+
 function lien(nom: 'annuel' | 'mensuel'): string | null {
   const env = import.meta.env[`VITE_STRIPE_LINK_${nom.toUpperCase()}`] as string | undefined
-  return env?.trim() || null
+  return env?.trim() || LIENS_DIRECTS[nom] || null
 }
 
 /** Les paiements sont-ils ouverts pour cette durée ? */
