@@ -32,7 +32,7 @@ export function useFamillePlan() {
     refetch()
   }, [refetch])
 
-  /** Ouvre l'essai de 2 semaines, sans carte bancaire (autorisé par le guard
+  /** Ouvre l'essai de 7 jours, sans carte bancaire (autorisé par le guard
    *  SQL UNIQUEMENT si la famille n'a jamais eu d'essai ni de plan :
    *  un seul essai par famille, côté serveur aussi). */
   const activerEssai = useCallback(async (): Promise<{ error: string | null }> => {
