@@ -19,9 +19,9 @@ export const APP_NAME = 'Sivia'
 export const APP_TAGLINE = 'Le savoir qui se transmet en cuisine.'
 /**
  * Adresse e-mail de contact publique : signalements de contenu (DSA, art. 16),
- * questions juridiques, support. ⚠️ [À COMPLÉTER avant le lancement public] :
- * les boutons « Signaler », le footer et les pages juridiques pointent TOUS ici.
+ * questions juridiques, support. Les boutons « Signaler », le footer et les
+ * pages juridiques pointent tous ici.
  */
-export const CONTACT_EMAIL = '[adresse e-mail de contact à compléter]'
+export const CONTACT_EMAIL = 'gtbandco@proton.me'
 export const APP_BUILD_MARKER = 'v2.0.2-deploy-1793016711'
 // v2.0.2 deploy 1793016711
