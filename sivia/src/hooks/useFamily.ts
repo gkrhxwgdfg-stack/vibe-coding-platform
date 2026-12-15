@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
+import { invitationLink } from '@/lib/paths'
 import type { Invitation, Profile } from '@/lib/types'
 import { COPY, friendlyError } from '@/lib/copy'
 
@@ -72,7 +73,9 @@ export function useInvitations() {
   return { invitations, loading, refetch: fetchInvitations }
 }
 
-/** Crée une invitation et renvoie son lien */
+/** Crée une invitation et renvoie son lien. Si un e-mail est fourni, envoie
+ *  aussi l'invitation par e-mail (fonction edge send-invitation-email) —
+ *  l'envoi ne bloque jamais la création : le lien reste copiable. */
 export function useCreateInvitation() {
   const { profile } = useAuth()
   return useCallback(
@@ -84,7 +87,16 @@ export function useCreateInvitation() {
         .select()
         .single()
       if (error || !data) return { error: error ? friendlyError(error.message) : COPY.errors.generique, invitation: null }
-      return { error: null, invitation: data as Invitation }
+      const invitation = data as Invitation
+      if (email?.trim()) {
+        // Fire-and-forget : un échec d'envoi ne casse pas l'invitation (lien copiable)
+        supabase.functions
+          .invoke('send-invitation-email', {
+            body: { invitation_id: invitation.id, link: invitationLink(invitation.token) },
+          })
+          .catch(() => {})
+      }
+      return { error: null, invitation }
     },
     [profile],
   )
