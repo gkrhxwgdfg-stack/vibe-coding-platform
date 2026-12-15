@@ -28,7 +28,6 @@ const FavoritesPage = lazy(() => import('@/pages/FavoritesPage').then((m) => ({ 
 const FamilyPage = lazy(() => import('@/pages/FamilyPage').then((m) => ({ default: m.FamilyPage })))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
-const DiagnosticPage = lazy(() => import('@/pages/DiagnosticPage').then((m) => ({ default: m.DiagnosticPage })))
 // Zone d'administration : adresse originale (ADMIN_ROUTE), hors coque familiale,
 // jamais liée depuis l'interface utilisateur — voir RequireAdmin.
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })))
@@ -60,7 +59,6 @@ export function App() {
         <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
         <Route path="/confidentialite" element={<ConfidentialitePage />} />
         <Route path="/conditions" element={<ConditionsPage />} />
-        <Route path="/diagnostic" element={<DiagnosticPage />} />
 
         {/* Zone authentifiée, avec coque maison */}
         <Route element={<RequireAuth />}>

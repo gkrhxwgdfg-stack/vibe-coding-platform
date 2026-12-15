@@ -209,6 +209,16 @@ Dans Supabase (**Authentication → URL Configuration**), mettez :
 - **Site URL** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/`
 - **Redirect URLs** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/**`
 
+## Nom de domaine personnalisé (adresse valable)
+
+Pour publier Sivia sur une adresse propre (ex. `sivia.gtbandco.fr`) :
+
+1. **Acheter le domaine** chez un registrar (OVH, Gandi, Namecheap…).
+2. **Vercel** (recommandé) : projet → Settings → Domains → ajouter `sivia.gtbandco.fr` → suivre les enregistrements DNS indiqués (CNAME `cname.vercel-dns.com`). Le certificat HTTPS est émis automatiquement.
+3. **GitHub Pages** : Settings → Pages → Custom domain → saisir le domaine → ajouter le CNAME chez le registrar pointant vers `gkrhxwgdfg-stack.github.io`.
+4. **Redirection** de l'ancienne URL : chez le registrar, redirige `www` → domaine racine (301). Sur Vercel, le domaine racine redirige automatiquement vers `www` (ou l'inverse selon le réglage).
+5. Mettre à jour les liens internes si besoin : `src/lib/paths.ts` gère le base path ; les liens d'invitation et de réinitialisation de mot de passe se reconstruisent tout seuls.
+
 ## Structure du projet
 
 ```
