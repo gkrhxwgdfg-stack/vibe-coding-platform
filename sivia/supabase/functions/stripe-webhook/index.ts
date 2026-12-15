@@ -19,12 +19,15 @@
 //   (SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis d'office)
 //
 // Événements à écouter dans Stripe (Webhook endpoint) :
-//   checkout.session.completed, invoice.payment_succeeded
+//   checkout.session.completed, invoice.payment_succeeded,
+//   customer.subscription.trial_will_end, customer.subscription.updated,
+//   customer.subscription.deleted
 // ============================================================================
 
 import { withSupabase } from 'npm:@supabase/server@1'
 import Stripe from 'npm:stripe@16.12.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { sendEmail, escapeHtml } from '../_shared/email.ts'
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
   apiVersion: '2024-12-18.acacia',
@@ -84,6 +87,35 @@ async function expirationAbonnement(subscriptionId: string) {
   return { expiresAt, intervalMonths }
 }
 
+
+/** Famille d'un abonnement : metadata family_id (posée au checkout), sinon via le customer. */
+async function familleDepuisAbonnement(sub: Stripe.Subscription): Promise<string | null> {
+  return (sub.metadata?.family_id as string | undefined) ?? null
+}
+
+/** E-mail du payeur d'un abonnement (customer Stripe). */
+async function emailDepuisAbonnement(sub: Stripe.Subscription): Promise<string | null> {
+  if (typeof sub.customer !== 'string') return null
+  const customer = await stripe.customers.retrieve(sub.customer)
+  if (customer.deleted) return null
+  return customer.email ?? null
+}
+
+/** Passe une famille en « expiré » (fin d'essai non payé) — service_role autorisé. */
+async function expirerFamille(familyId: string) {
+  const supabase = admin()
+  const { error } = await supabase
+    .from('families')
+    .update({ plan: 'expire', plan_expires_at: new Date().toISOString() })
+    .eq('id', familyId)
+  if (error) console.error('expirerFamille:', familyId, error)
+  else console.log('famille passée en expire', familyId)
+}
+
+function jourFr(sec: number): string {
+  return new Date(sec * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
   const signature = req.headers.get('stripe-signature')
   const body = await req.text()
@@ -130,6 +162,68 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
       } else if (familyId && session.mode === 'payment') {
         // Paiement unique (ex. le livre imprimé) : rien à activer côté plan.
         console.log('Paiement unique reçu pour la famille', familyId)
+      }
+    }
+
+    // --- Essai gratuit : e-mails automatiques de conversion ---
+    if (event.type === 'customer.subscription.trial_will_end') {
+      // J-3 avant la fin de l'essai : pousse à ajouter un moyen de paiement.
+      const sub = event.data.object as Stripe.Subscription
+      const familyId = await familleDepuisAbonnement(sub)
+      const email = await emailDepuisAbonnement(sub)
+      console.log('trial_will_end', { event: event.id, familyId, email, trial_end: sub.trial_end })
+      if (familyId && email && sub.trial_end) {
+        const { data: fam } = await admin().from('families').select('name').eq('id', familyId).maybeSingle()
+        const nom = (fam as { name: string } | null)?.name ?? 'ta famille'
+        await sendEmail(
+          email,
+          `Plus que 3 jours d'essai Sivia Plus — le carnet « ${nom} » reste à toi`,
+          `<p style="font-size:17px;line-height:1.5">Ton essai Sivia Plus se termine le <strong>${jourFr(sub.trial_end)}</strong>.</p>
+           <p style="font-size:15px;line-height:1.5;color:#6b5d4f">Après cette date, le carnet « ${escapeHtml(nom)} » repasse en lecture seule (les recettes restent consultables, mais l'impression, le PDF et le livre complet se verrouillent).</p>
+           <p style="font-size:15px;line-height:1.5;color:#6b5d4f">Ajoute simplement ta carte sur ton abonnement Stripe pour continuer sans interruption — aucun prélèvement avant le ${jourFr(sub.trial_end)}.</p>`,
+        )
+      }
+    }
+
+    if (event.type === 'customer.subscription.updated') {
+      // Essai → actif : confirmation de bienvenue.
+      const sub = event.data.object as Stripe.Subscription
+      const previous = (event.data as { previous_attributes?: { status?: string } }).previous_attributes?.status
+      if (previous === 'trialing' && sub.status === 'active') {
+        const familyId = await familleDepuisAbonnement(sub)
+        const email = await emailDepuisAbonnement(sub)
+        if (familyId && email) {
+          const { data: fam } = await admin().from('families').select('name').eq('id', familyId).maybeSingle()
+          const nom = (fam as { name: string } | null)?.name ?? 'ta famille'
+          await sendEmail(
+            email,
+            `Bienvenue dans Sivia Plus — le carnet « ${nom} » est complet`,
+            `<p style="font-size:17px;line-height:1.5">Merci ! Ton abonnement Sivia Plus est actif : le carnet « ${escapeHtml(nom)} » est déverrouillé pour toute la famille — impression, PDF sans filigrane, livre complet, arbre généalogique.</p>
+             <p style="font-size:15px;color:#6b5d4f">Le savoir de ta famille se transmet, et se conserve.</p>`,
+          )
+        }
+      }
+    }
+
+    if (event.type === 'customer.subscription.deleted') {
+      // Fin d'essai non payé (ou résiliation) : le plan expire, e-mail de retour.
+      const sub = event.data.object as Stripe.Subscription
+      const familyId = await familleDepuisAbonnement(sub)
+      const email = await emailDepuisAbonnement(sub)
+      console.log('subscription.deleted', { event: event.id, familyId, status: sub.status })
+      if (familyId) {
+        await expirerFamille(familyId)
+        if (email) {
+          const { data: fam } = await admin().from('families').select('name').eq('id', familyId).maybeSingle()
+          const nom = (fam as { name: string } | null)?.name ?? 'ta famille'
+          await sendEmail(
+            email,
+            `L'essai Sivia Plus du carnet « ${nom} » est terminé`,
+            `<p style="font-size:17px;line-height:1.5">L'essai du carnet « ${escapeHtml(nom)} » vient de se terminer.</p>
+             <p style="font-size:15px;line-height:1.5;color:#6b5d4f">Bonne nouvelle : toutes les recettes, anecdotes et photos restent consultables par toute la famille, pour toujours et gratuitement. Seules l'impression, le PDF et le livre complet passent en Sivia Plus.</p>
+             <p style="font-size:15px;line-height:1.5;color:#6b5d4f">Tu peux réactiver Sivia Plus à tout moment depuis l'app (onglet Famille ou Profil) : 2,99 €/mois ou 24,99 €/an, au nom de la famille.</p>`,
+          )
+        }
       }
     }
 

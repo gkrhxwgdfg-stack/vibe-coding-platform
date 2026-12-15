@@ -60,7 +60,7 @@ export function FamilyPage() {
   const [bookError, setBookError] = useState<string | null>(null)
   // Sivia Plus : le livre complet (sans filigrane) est le cœur du plan ;
   // l'aperçu filigrané reste gratuit, pour toujours
-  const { premium, dejaEssai, refetch: refetchPlan } = useFamillePlan()
+  const { info, premium, dejaEssai, refetch: refetchPlan } = useFamillePlan()
   const [paywallOpen, setPaywallOpen] = useState(false)
   const [apercuOpen, setApercuOpen] = useState(false)
   const bookSectionRef = useRef<HTMLElement>(null)
@@ -107,6 +107,23 @@ export function FamilyPage() {
     await refreshProfile()
     setRenaming(false)
     setEditingName(false)
+  }
+
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState<string | null>(null)
+
+  async function handleCancelSubscription() {
+    setCancelling(true)
+    setCancelError(null)
+    const { error } = await supabase.functions.invoke('cancel-subscription')
+    setCancelling(false)
+    setCancelOpen(false)
+    if (error) {
+      setCancelError("L'annulation a échoué. Réessaie dans un instant.")
+      return
+    }
+    await refetchPlan()
   }
 
   const pending = invitations.filter((i) => i.status === 'pending')
@@ -386,6 +403,34 @@ export function FamilyPage() {
         >
           <FamilyEvents />
         </PremiumGate>
+      )}
+
+      {/* Sivia Plus : état du plan + annulation facile */}
+      {info && (info.plan === 'actif' || info.plan === 'essai') && (
+        <section aria-labelledby="plan-title" className="mb-6">
+          <Card>
+            <CardHeader kicker="Sivia Plus" title="Abonnement de la famille" />
+            <p className="text-sm text-encre-doux mb-4">
+              {info.plan === 'actif'
+                ? `Actif jusqu’au ${new Date(info.plan_expires_at ?? '').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} — toute la famille en profite.`
+                : 'Essai en cours — profite du carnet complet pendant la période d’essai.'}
+            </p>
+            {cancelError && <p className="text-tomate font-bold mb-3" role="alert">{cancelError}</p>}
+            {cancelOpen ? (
+              <ConfirmDialog
+                title="Annuler l’essai / l’abonnement ?"
+                message="Le carnet repasse en lecture seule (les recettes restent consultables). Aucun remboursement automatique : contacte-nous si besoin."
+                confirmLabel="Oui, annuler"
+                onConfirm={() => void handleCancelSubscription()}
+                onCancel={() => setCancelOpen(false)}
+              />
+            ) : (
+              <Button variant="outline" onClick={() => setCancelOpen(true)} disabled={cancelling}>
+                {cancelling ? 'Annulation…' : 'Annuler l’essai / l’abonnement'}
+              </Button>
+            )}
+          </Card>
+        </section>
       )}
 
       {/* Inviter */}

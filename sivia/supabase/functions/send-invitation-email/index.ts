@@ -18,6 +18,7 @@
 // ============================================================================
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { sendEmail, escapeHtml } from '../_shared/email.ts'
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -32,10 +33,6 @@ function adminClient(): SupabaseClient {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     { auth: { persistSession: false } },
   )
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 }
 
 Deno.serve(async (req) => {
@@ -84,9 +81,9 @@ Deno.serve(async (req) => {
   const link = body.link
 
   // 4. Envoyer via Resend
-  const resendKey = Deno.env.get('RESEND_API_KEY')
-  if (!resendKey) return json({ error: 'E-mail non configuré (RESEND_API_KEY manquante)' }, 503)
-  const from = Deno.env.get('SIVIA_FROM_EMAIL') ?? 'Sivia <onboarding@resend.dev>'
+  if (!Deno.env.get('RESEND_API_KEY')) {
+    return json({ error: 'E-mail non configuré (RESEND_API_KEY manquante)' }, 503)
+  }
 
   const subject = `Tu es invité·e dans le carnet « ${familyName} » sur Sivia`
   const html = `<!doctype html>
@@ -101,18 +98,7 @@ Deno.serve(async (req) => {
   </div>
 </body></html>`
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ from, to, subject, html }),
-  })
-  if (!res.ok) {
-    const detail = await res.text()
-    console.error('Resend:', res.status, detail)
-    return json({ error: "L'e-mail n'a pas pu être envoyé" }, 502)
-  }
+  const ok = await sendEmail(to, subject, html)
+  if (!ok) return json({ error: "L'e-mail n'a pas pu être envoyé" }, 502)
   return json({ ok: true })
 })
