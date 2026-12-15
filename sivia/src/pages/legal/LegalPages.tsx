@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 import { usePageTitle } from '@/lib/usePageTitle'
+import { CONTACT_EMAIL } from '@/lib/constants'
 
 /**
  * Pages juridiques publiques (LCEN + RGPD + code de la consommation).
@@ -53,7 +54,7 @@ export function MentionsLegalesPage() {
         Le site Sivia (ci-après « le Service ») est édité par <strong>GTB&CO</strong>
         {' '}(Gaspar Truchon-Bartès), 8 rue de la Cité, 51200 Épernay — entrepreneur individuel (micro-entreprise GTB&CO), immatriculé au registre national des entreprises sous le numéro
         {' '}SIRET 132 928 409 00011.<br />
-        Contact : [adresse e-mail de contact à compléter].<br />
+        Contact : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.<br />
         Téléphone : [numéro de téléphone à compléter] (obligation LCEN pour un éditeur
         personne physique).
       </p>
@@ -88,7 +89,7 @@ export function ConfidentialitePage() {
       <H2>Qui traite tes données ?</H2>
       <p>
         GTB&CO est responsable du traitement des données du Service. Contact pour toute question
-        relative à tes données : [adresse e-mail de contact à compléter].
+        relative à tes données : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <H2>Quelles données, pourquoi, pour combien de temps ?</H2>
       <p>
@@ -216,14 +217,14 @@ export function ConditionsPage() {
         après un paiement. Attention : si tu demandes expressément un accès immédiat au
         service payant, tu reconnais, conformément à l'article L221-28 du code de la
         consommation, renoncer à ton droit de rétractation une fois le contenu délivré.
-        Pour toute question ou remboursement : [adresse e-mail de contact à compléter].
+        Pour toute question ou remboursement : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <H2>Signaler un contenu</H2>
       <p>
         Sivia est un espace familial : chacun y publie en son âme et conscience. Si une
         recette, une photo ou un message te semble illicite (haine, atteinte au droit à
         l'image ou à la vie privée…), signale-le : le bouton « Signaler » est présent sur
-        chaque contenu, ou écris à [adresse e-mail de contact à compléter]. Tout
+        chaque contenu, ou écris à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Tout
         signalement est lu et traité sans tarder ; un contenu manifestement illicite est
         retiré. Nous n'exerçons aucune surveillance générale des publications, mais nous
         agissons dès qu'un signalement nous parvient (règlement sur les services numériques,
