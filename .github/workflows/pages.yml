@@ -67,7 +67,7 @@ jobs:
       - name: Chemins partageables en 200 (aperçu WhatsApp/iMessage)
         run: |
           cd sivia/dist
-          for route in invitation bienvenue mentions-legales confidentialite conditions connexion inscription diagnostic recettes favoris famille profil mot-de-passe-oublie reinitialiser-mot-de-passe; do
+          for route in invitation bienvenue mentions-legales confidentialite conditions connexion inscription recettes favoris famille profil mot-de-passe-oublie reinitialiser-mot-de-passe; do
             mkdir -p "$route" && cp index.html "$route/index.html"
           done
 
