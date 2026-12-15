@@ -14,7 +14,7 @@ interface SignalerButtonProps {
  * Signalement de contenu illicite (DSA, art. 16 — applicable à tout hébergeur,
  * sans seuil de taille). À cette échelle, un e-mail pré-rempli suffit : l'objet
  * et la page concernée sont déjà remplis, le destinataire est l'adresse de
- * contact (CONTACT_EMAIL, à compléter avant le lancement public).
+ * contact (CONTACT_EMAIL).
  */
 export function SignalerButton({ label, variant = 'icon', className }: SignalerButtonProps) {
   const subject = `Signalement sur Sivia — ${label}`
