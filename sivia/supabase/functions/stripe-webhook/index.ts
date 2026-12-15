@@ -50,7 +50,7 @@ async function activerFamille(familyId: string, expiresAt: Date) {
     .single()
   const actuel = data?.plan_expires_at ? new Date(data.plan_expires_at) : null
   if (actuel && actuel >= expiresAt) return // déjà couvert : idempotence
-  await supabase
+  const { error: updError } = await supabase
     .from('families')
     .update({
       plan: 'actif',
@@ -59,6 +59,11 @@ async function activerFamille(familyId: string, expiresAt: Date) {
       plan_expires_at: expiresAt.toISOString(),
     })
     .eq('id', familyId)
+  if (updError) {
+    console.error('activerFamille: échec update famille', familyId, updError)
+    throw updError
+  }
+  console.log('famille activée', familyId, 'jusqu'au', expiresAt.toISOString())
 }
 
 /** Date d'expiration d'un abonnement Stripe : fin de la période en cours.
