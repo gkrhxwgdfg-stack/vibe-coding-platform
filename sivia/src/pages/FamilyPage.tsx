@@ -72,6 +72,7 @@ export function FamilyPage() {
   }, [recipes])
   const [submitting, setSubmitting] = useState(false)
   const [lastLink, setLastLink] = useState<string | null>(null)
+  const [inviteEmail, setInviteEmail] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   // Confirmations Oui/Non : annulation d'une invitation, retrait d'un membre de l'arbre
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null)
@@ -113,13 +114,15 @@ export function FamilyPage() {
   async function handleInvite() {
     setError(null)
     setSubmitting(true)
-    const { error: inviteError, invitation } = await createInvitation()
+    const email = inviteEmail.trim() || undefined
+    const { error: inviteError, invitation } = await createInvitation(email)
     setSubmitting(false)
     if (inviteError || !invitation) {
       setError(inviteError ?? COPY.errors.generique)
       return
     }
     setLastLink(invitationLink(invitation.token))
+    setInviteEmail('')
     refetch(true)
   }
 
@@ -391,16 +394,30 @@ export function FamilyPage() {
           <CardHeader kicker="Inviter" title="Ouvrir la porte à quelqu’un" />
           <div className="space-y-4">
             {error && <p className="text-tomate font-bold" role="alert">{error}</p>}
+            <div>
+              <label htmlFor="invite-email" className="block text-sm font-bold text-encre mb-1.5">
+                E-mail de ton invité <span className="font-normal text-encre-doux">(facultatif)</span>
+              </label>
+              <input
+                id="invite-email"
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="ex. mamie@exemple.fr"
+                autoComplete="email"
+                className="w-full min-h-11 rounded-2xl border-2 border-encre-doux/35 bg-carte px-4 text-base focus:border-vert"
+              />
+              <p className="text-sm text-encre-doux mt-1.5">
+                S’il est rempli, l’invitation part aussi par e-mail. Sinon, le lien suffit :
+                envoie-le par SMS, mail ou WhatsApp.
+              </p>
+            </div>
             <div className="flex justify-center">
               <Button onClick={() => void handleInvite()} disabled={submitting}>
                 <Link2 size={18} aria-hidden="true" />
                 {submitting ? 'On prépare le lien…' : 'Générer un lien d’invitation'}
               </Button>
             </div>
-            <p className="text-sm text-encre-doux text-center">
-              Pas d’adresse à entrer : le lien suffit. Envoie-le par SMS, mail ou
-              WhatsApp — ton invité n’aura qu’à le suivre pour rejoindre la famille.
-            </p>
           </div>
           {lastLink && (
             <div className="mt-4 rounded-2xl bg-vert/15 p-4">

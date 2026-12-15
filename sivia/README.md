@@ -209,6 +209,29 @@ Dans Supabase (**Authentication → URL Configuration**), mettez :
 - **Site URL** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/`
 - **Redirect URLs** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/**`
 
+## E-mails (invitations, auth, reçus)
+
+Trois canaux d'e-mail, trois configurations :
+
+1. **Invitations familiales** (envoi depuis la page Famille quand un e-mail est saisi) :
+   fonction edge `send-invitation-email`, envoi via **Resend**.
+   ```bash
+   supabase secrets set RESEND_API_KEY=re_... --project-ref dnpjbvjonwrovyqjrmnw
+   supabase secrets set SIVIA_FROM_EMAIL="Sivia <invitation@sivia.gtbandco.fr>" --project-ref dnpjbvjonwrovyqjrmnw
+   supabase functions deploy send-invitation-email --project-ref dnpjbvjonwrovyqjrmnw --no-verify-jwt
+   ```
+   - Créez un compte Resend, vérifiez votre domaine (`sivia.gtbandco.fr` → enregistrements DNS),
+     puis renseignez `SIVIA_FROM_EMAIL` avec une adresse du domaine vérifié.
+   - Sans domaine vérifié, Resend n'accepte que `onboarding@resend.dev` (tests uniquement).
+
+2. **E-mails d'authentification** (confirmation d'inscription, mot de passe oublié) :
+   envoyés par Supabase. En production, configurez un **SMTP personnalisé**
+   (Supabase → Project Settings → Auth → SMTP) — sinon les e-mails partent
+   du domaine par défaut de Supabase (souvent en spam, quota limité).
+   Avec Resend : host `smtp.resend.com`, port 465, user `resend`, mot de passe = la clé API.
+
+3. **Reçus Stripe** : Stripe → Settings → Customer emails → activer « Successful payment receipt ».
+
 ## Nom de domaine personnalisé (adresse valable)
 
 Pour publier Sivia sur une adresse propre (ex. `sivia.gtbandco.fr`) :
