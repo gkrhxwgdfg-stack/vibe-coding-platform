@@ -792,8 +792,8 @@ html.reading-xl .card-pad {
    profonde, texte papier : contraste AA conservé, ambiance distincte.
    ============================================================ */
 @utility admin-card {
-  background-color: rgba(250, 245, 234, 0.06);
-  border: 1.5px solid rgba(250, 245, 234, 0.16);
+  background-color: var(--sivia-carte);
+  border: 1.5px solid rgba(63, 44, 26, 0.14);
   border-radius: var(--sivia-radius);
 }
 
@@ -862,6 +862,28 @@ html.reading-xl .card-pad {
    Toujours dans la langue Farine & Blé : verre teinté papier,
    jamais de gris froids ; dosage discret.
    ============================================================ */
+
+/* Doodles cuisine : flottement très doux (±2° + 2px, 7s), coupé si
+   prefers-reduced-motion — posés sur la bande nappe des écrans d'auth. */
+.doodle-float {
+  animation: doodle-float 7s ease-in-out infinite;
+}
+
+@keyframes doodle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-3px) rotate(var(--r, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-float {
+    animation: none;
+  }
+}
 
 /* Miette, la mascotte : balancement très doux d'un épi au champ
    (±2°, 6 s). Coupé quand l'utilisateur demande moins de mouvement. */

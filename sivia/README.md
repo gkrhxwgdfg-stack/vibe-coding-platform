@@ -209,6 +209,18 @@ Dans Supabase (**Authentication → URL Configuration**), mettez :
 - **Site URL** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/`
 - **Redirect URLs** : `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/**`
 
+## Scripts ops (zéro clic manuel dans Stripe/Supabase)
+
+Depuis le dossier `sivia/` :
+```bash
+# 1. Configure Stripe (redirection post-paiement + webhook + événements) — clé lue en env, jamais écrite :
+STRIPE_SECRET_KEY=sk_live_... node scripts/stripe-config.mjs --live
+
+# 2. Pose les secrets Supabase + déploie les fonctions (lit .env.ops git-ignoré si présent) :
+./scripts/supabase-ops.sh
+```
+Créez `.env.ops` (git-ignoré) avec vos clés pour ne jamais les taper en clair.
+
 ## Déploiement automatique des fonctions edge (zéro commande locale)
 
 Le workflow [`.github/workflows/deploy-supabase-functions.yml`](../.github/workflows/deploy-supabase-functions.yml)

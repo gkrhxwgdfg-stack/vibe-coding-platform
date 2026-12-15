@@ -77,7 +77,7 @@ export function AdminFamiliesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="kicker !text-papier/60 mb-1">Groupes</p>
+        <p className="kicker !text-vert mb-1">Groupes</p>
         <h1 className="font-serif text-3xl font-semibold">Familles ({families.length})</h1>
       </div>
 
@@ -92,7 +92,7 @@ export function AdminFamiliesPage() {
         </div>
       )}
 
-      {families.length === 0 && !error && <p className="text-papier/60">Aucune famille inscrite pour l'instant.</p>}
+      {families.length === 0 && !error && <p className="text-encre-doux">Aucune famille inscrite pour l'instant.</p>}
 
       <ul className="space-y-3">
         {families.map((f, i) => {
@@ -113,7 +113,7 @@ export function AdminFamiliesPage() {
                   />
                   <span className="min-w-0">
                     <span className="block font-serif text-xl font-semibold truncate">{f.name}</span>
-                    <span className="block text-sm text-papier/60">
+                    <span className="block text-sm text-encre-doux">
                       {f.members_count} membre{f.members_count > 1 ? 's' : ''} · {f.recipes_count} recette
                       {f.recipes_count > 1 ? 's' : ''}
                       {f.pending_invitations_count > 0 && ` · ${f.pending_invitations_count} invitation(s) en attente`}
@@ -134,7 +134,7 @@ export function AdminFamiliesPage() {
                     type="button"
                     onClick={() => setConfirmFamily(f)}
                     aria-label={`Supprimer la famille ${f.name}`}
-                    className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-papier/70 hover:text-tomate hover:bg-papier/10"
+                    className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-encre-doux hover:text-tomate hover:bg-vert-clair"
                   >
                     <Trash2 size={18} aria-hidden="true" />
                   </button>
@@ -142,10 +142,10 @@ export function AdminFamiliesPage() {
               </div>
 
               {open && (
-                <div className="mt-3 pt-3 border-t border-papier/15">
-                  <h3 className="text-sm font-bold text-papier/70 mb-2">Membres de la famille</h3>
+                <div className="mt-3 pt-3 border-t border-encre-doux/20">
+                  <h3 className="text-sm font-bold text-encre-doux mb-2">Membres de la famille</h3>
                   {(membersByFamily[f.id] ?? []).length === 0 ? (
-                    <p className="text-sm text-papier/50">Chargement ou aucun membre…</p>
+                    <p className="text-sm text-encre-doux/80">Chargement ou aucun membre…</p>
                   ) : (
                     <ul className="space-y-2">
                       {(membersByFamily[f.id] ?? []).map((m) => (
@@ -153,9 +153,9 @@ export function AdminFamiliesPage() {
                           <span className="min-w-0">
                             <span className="block font-semibold truncate">
                               {m.display_name}
-                              {m.is_admin && <span className="ml-2 text-xs font-bold text-papier/60 border border-papier/30 rounded-full px-2 py-0.5">admin</span>}
+                              {m.is_admin && <span className="ml-2 text-xs font-bold text-encre-doux border border-encre-doux/40 rounded-full px-2 py-0.5">admin</span>}
                             </span>
-                            {m.family_role && <span className="block text-sm text-papier/60 truncate">{m.family_role}</span>}
+                            {m.family_role && <span className="block text-sm text-encre-doux truncate">{m.family_role}</span>}
                           </span>
                           {confirmMember?.member.id === m.id ? (
                             <ConfirmDialog
@@ -169,7 +169,7 @@ export function AdminFamiliesPage() {
                               type="button"
                               onClick={() => setConfirmMember({ familyId: f.id, member: m })}
                               aria-label={`Retirer ${m.display_name} de la famille ${f.name}`}
-                              className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-papier/70 hover:text-tomate hover:bg-papier/10"
+                              className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-encre-doux hover:text-tomate hover:bg-vert-clair"
                             >
                               <UserMinus size={18} aria-hidden="true" />
                             </button>

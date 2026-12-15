@@ -62,7 +62,7 @@ export function AdminDashboardPage() {
     return (
       <div className="admin-card p-6 text-center" role="alert">
         <p className="font-serif italic text-2xl text-tomate mb-2">{error ?? 'Une erreur est survenue.'}</p>
-        <p className="text-papier/70">Vérifie que ton profil a bien le rôle administrateur (is_admin).</p>
+        <p className="text-encre-doux">Vérifie que ton profil a bien le rôle administrateur (is_admin).</p>
       </div>
     )
   }
@@ -70,16 +70,16 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="kicker !text-papier/60 mb-1">Contrôle total</p>
+        <p className="kicker !text-vert mb-1">Contrôle total</p>
         <h1 className="font-serif text-3xl font-semibold">Tableau de bord</h1>
       </div>
 
       <section aria-label="Chiffres clés" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {statDefs(stats).map(({ label, value, icon: Icon }) => (
           <div key={label} className="admin-card card-hover p-4 anim-pop">
-            <Icon size={20} className="text-papier/60 mb-2" aria-hidden="true" />
+            <Icon size={20} className="text-encre-doux mb-2" aria-hidden="true" />
             <p className="font-serif text-3xl font-semibold">{value}</p>
-            <p className="text-sm text-papier/60">{label}</p>
+            <p className="text-sm text-encre-doux">{label}</p>
           </div>
         ))}
       </section>
@@ -87,23 +87,23 @@ export function AdminDashboardPage() {
       <section aria-label="Dernières recettes publiées">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-serif text-2xl font-semibold">Dernières recettes</h2>
-          <Link to={`${ADMIN_ROUTE}/recettes`} className="inline-flex items-center gap-1 text-sm font-bold text-papier/80 hover:text-papier">
+          <Link to={`${ADMIN_ROUTE}/recettes`} className="inline-flex items-center gap-1 text-sm font-bold text-encre/80 hover:text-encre">
             Tout voir <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
         {recipes.length === 0 ? (
-          <p className="text-papier/60">Aucune recette pour l'instant.</p>
+          <p className="text-encre-doux">Aucune recette pour l'instant.</p>
         ) : (
           <ul className="space-y-2">
             {recipes.map((r) => (
               <li key={r.id} className="admin-card px-4 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-bold truncate">{r.title}</p>
-                  <p className="text-sm text-papier/60 truncate">
+                  <p className="text-sm text-encre-doux truncate">
                     {categoryMeta(r.category).label} · {r.author_name ?? 'Auteur inconnu'} · {r.family_name ?? 'Famille inconnue'}
                   </p>
                 </div>
-                <span className="text-sm text-papier/50 shrink-0">{formatRelative(r.created_at)}</span>
+                <span className="text-sm text-encre-doux/80 shrink-0">{formatRelative(r.created_at)}</span>
               </li>
             ))}
           </ul>
@@ -113,17 +113,17 @@ export function AdminDashboardPage() {
       <section aria-label="Derniers commentaires">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-serif text-2xl font-semibold">Derniers commentaires</h2>
-          <Link to={`${ADMIN_ROUTE}/commentaires`} className="inline-flex items-center gap-1 text-sm font-bold text-papier/80 hover:text-papier">
+          <Link to={`${ADMIN_ROUTE}/commentaires`} className="inline-flex items-center gap-1 text-sm font-bold text-encre/80 hover:text-encre">
             Tout voir <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
         {comments.length === 0 ? (
-          <p className="text-papier/60">Aucun commentaire pour l'instant.</p>
+          <p className="text-encre-doux">Aucun commentaire pour l'instant.</p>
         ) : (
           <ul className="space-y-2">
             {comments.map((c) => (
               <li key={c.id} className="admin-card px-4 py-3">
-                <p className="text-sm text-papier/60 mb-1">
+                <p className="text-sm text-encre-doux mb-1">
                   {c.author_name ?? 'Auteur inconnu'}
                   {c.recipe_title ? ` sur « ${c.recipe_title} »` : ' (planche familiale)'} · {formatRelative(c.created_at)}
                 </p>

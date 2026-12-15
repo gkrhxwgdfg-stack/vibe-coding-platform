@@ -54,7 +54,9 @@ le webhook. Tant que ce n'est pas fait, le paywall garde son parcours actuel
 5. **Créer l'endpoint webhook dans Stripe** (Dashboard > Developers >
    Webhooks > Add endpoint) :
    - URL : `https://dnpjbvjonwrovyqjrmnw.supabase.co/functions/v1/stripe-webhook`
-   - Événements : `checkout.session.completed`, `invoice.payment_succeeded`
+   - Événements : `checkout.session.completed`, `invoice.payment_succeeded`,
+  `customer.subscription.trial_will_end`, `customer.subscription.updated`,
+  `customer.subscription.deleted`
    - Récupérer le **signing secret** (whsec_...) puis :
      ```bash
      supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_... --project-ref dnpjbvjonwrovyqjrmnw
@@ -80,6 +82,22 @@ sur Sivia. À configurer sur **chaque Payment Link** (mode Live ET Test) :
 - 500 = erreur interne de la fonction → lire le log exact :
   **Où** : https://supabase.com/dashboard/project/dnpjbvjonwrovyqjrmnw/functions → `stripe-webhook` → **Logs**
   (la fonction logue désormais l'id d'événement et le détail de l'erreur)
+
+## Mécanique d'essai gratuit → abonnement (e-mails automatiques)
+
+L'essai de 7 jours (configuré sur le Payment Link) est piloté par le webhook :
+
+| Événement Stripe | Action Sivia |
+|---|---|
+| `checkout.session.completed` | plan = actif jusqu'à fin d'essai + 1ʳᵉ période (trial_end + interval) + metadata `family_id` sur l'abonnement |
+| `customer.subscription.trial_will_end` (J-3) | e-mail au payeur : « ajoute ta carte, aucun prélèvement avant le 22 » |
+| `customer.subscription.updated` (trialing → active) | e-mail de bienvenue Sivia Plus |
+| `invoice.payment_succeeded` | prolonge `plan_expires_at` à chaque prélèvement |
+| `customer.subscription.deleted` (fin d'essai non payée) | plan = expire (lecture seule conservée) + e-mail de réactivation |
+
+E-mails envoyés via Resend (helper partagé `supabase/functions/_shared/email.ts`),
+secrets `RESEND_API_KEY` + `SIVIA_FROM_EMAIL`. Vérifier les envois :
+**Où** : https://resend.com/activity
 
 ## Notes
 
