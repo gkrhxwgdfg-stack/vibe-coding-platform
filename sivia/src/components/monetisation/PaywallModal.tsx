@@ -13,8 +13,6 @@ import {
   marquerPaywallVu,
   prixParPersonne,
   rappelerDans6Mois,
-  setSimulationPlan,
-  simulationPlan,
 } from '@/lib/monetisation'
 
 type PaywallVue = 'choix' | 'essai-ok' | 'attente-ok' | 'paiement-ok'
@@ -78,10 +76,6 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
   useBodyScrollLock(open)
   if (!open) return null
 
-  // Mode aperçu (réglé dans le Profil) : la fenêtre démontre le parcours
-  // sans rien écrire dans la base
-  const simulation = simulationPlan()
-
   // Stripe : le lien de paiement de la durée choisie (null si non configuré).
   // La référence transportée est l'id de la famille : c'est elle que le
   // webhook lit pour ouvrir le coffre après paiement.
@@ -94,14 +88,6 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
 
   async function ouvrirEssai() {
     if (!family || busy) return
-    // Mode aperçu (réglé dans le Profil) : on bascule la simulation,
-    // rien n'est écrit dans la base
-    if (simulationPlan()) {
-      setSimulationPlan('premium')
-      setVue('essai-ok')
-      onEssaiActif?.()
-      return
-    }
     setBusy(true)
     setErreur(null)
     // Essai de 2 semaines, sans carte — le serveur fixe les dates (guard SQL)
@@ -117,11 +103,6 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
 
   async function rejoindreListe() {
     if (!family || !profile || busy) return
-    // Mode aperçu : confirmation simulée, aucune écriture
-    if (simulationPlan()) {
-      setVue('attente-ok')
-      return
-    }
     setBusy(true)
     setErreur(null)
     // Une seule ligne par famille (contrainte unique) : on tente l'insertion ;
@@ -238,11 +219,6 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
                 Transmettre est <strong className="text-encre">gratuit pour toujours</strong>.
                 Conserver le carnet complet de la famille, c’est Sivia Plus.
               </p>
-              {simulation && (
-                <p className="rounded-xl bg-vert-clair/60 text-vert text-sm font-bold px-4 py-2.5">
-                  Mode aperçu : cette fenêtre montre le parcours, sans rien changer pour de vrai.
-                </p>
-              )}
               {/* L'offre en deux colonnes : l'essentiel est gratuit pour
                   toujours, Sivia Plus ouvre le plein potentiel de l'app */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -377,9 +353,7 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
                     size="lg"
                     className="w-full"
                     onClick={() => {
-                      // Mode aperçu : on montre l'écran de confirmation
-                      // sans ouvrir un vrai paiement.
-                      if (!simulation) window.open(lien, '_blank', 'noopener')
+                      window.open(lien, '_blank', 'noopener')
                       setVue('paiement-ok')
                     }}
                   >
@@ -388,7 +362,7 @@ export function PaywallModal({ open, onClose, contexte, onEssaiActif, dejaEssai,
                     {duree === 'annuel' ? `${eur(PRIX.annuel)} / an` : `${eur(PRIX.mensuel)} / mois`}
                   </Button>
                 )}
-                {!dejaEssai || simulation ? (
+                {!dejaEssai ? (
                   <Button
                     size="lg"
                     variant={paiementOuvert(duree) ? 'outline' : 'primary'}
