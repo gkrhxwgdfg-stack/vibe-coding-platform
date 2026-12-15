@@ -24,6 +24,11 @@ de génération en génération.
 - **Espace famille** : membres avec leur **lien familial** (maman, papi…), **renommage de la famille**, invitations (créer / copier / annuler), **arbre généalogique piloté par des « + » et des scotchs** : l'arbre **descend** de génération en génération (les aînés — la base — en haut, les jeunes en dessous), la génération de chacun est calculée **uniquement à partir des liens** ; le « + » sous une personne ajoute un **enfant** en dessous, le **scotch « + »** sur le côté d'une carte ajoute un **partenaire** à côté (même génération — les couples sont « scotchés » ensemble par un vrai ruban adhésif), le « + » carmine en haut ajoute un **aîné** au-dessus (les racines existantes deviennent ses enfants) ; le lien s'écrit **librement** sur la carte ; l'arbre est **centré** et compact, la corde est dessinée en SVG avec relief et **chronologie des repas de famille** (événements, menu servi, photos — le « souvenir du menu »)
 - **Bouton « + » contextuel** : action selon la page (photo planche / nouvelle recette ; absent sur famille — l'arbre a ses propres « + » et scotchs —, favoris et profil)
 - **Profil** : prénom, bio, lien dans la famille, statistiques, **réglage « Taille du texte »** (Standard / Grande / Très grande), déconnexion
+- **Essai gratuit 7 jours + conversion automatique** : le Payment Link porte l'essai ; le webhook pilote tout — e-mail J-3 (`trial_will_end`), e-mail de bienvenue à l'activation, plan `expire` propre + e-mail de réactivation à la fin non payée. E-mails via Resend (voir « E-mails »).
+- **Annulation en 1 clic** depuis l'app (Famille → « Annuler l'essai / l'abonnement ») : fonction edge `cancel-subscription` (abonnement Stripe annulé, ou essai sans carte repassé en gratuit).
+- **Retour automatique** après paiement (redirection configurée par `scripts/stripe-config.mjs`) + resynchronisation du plan au retour sur l'onglet.
+- **Ops automatisés** : `scripts/stripe-config.mjs` (Stripe) et `scripts/supabase-ops.sh` (secrets + fonctions), workflow CI nocturne à 5h (`nightly-check.yml`).
+
 ### Sécurité
 
 Toute la sécurité repose sur la **Row Level Security (RLS)** de Supabase :

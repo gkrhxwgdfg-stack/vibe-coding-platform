@@ -32,6 +32,20 @@ export function useFamillePlan() {
     refetch()
   }, [refetch])
 
+  // Retour de la page de paiement Stripe (redirection) : on resynchronise le
+  // plan dès que l'app redevient visible, pour déverrouiller sans recharger.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refetch()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+    }
+  }, [refetch])
+
   /** Ouvre l'essai de 2 semaines, sans carte bancaire (autorisé par le guard
    *  SQL UNIQUEMENT si la famille n'a jamais eu d'essai ni de plan :
    *  un seul essai par famille, côté serveur aussi). */

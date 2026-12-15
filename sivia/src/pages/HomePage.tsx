@@ -16,6 +16,7 @@ import { useFamillePlan } from '@/hooks/useFamillePlan'
 import { CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { KitchenDoodle } from '@/components/motifs/KitchenDoodles'
 import { Spinner } from '@/components/ui/Spinner'
 import { Polaroid } from '@/components/ui/Polaroid'
 import { ExpandableText } from '@/components/ui/ExpandableText'
@@ -121,7 +122,9 @@ export function HomePage() {
         <PluieFarine />
         {/* Miette veille sur le carnet, en haut à droite du hero */}
         <Miette size={56} mood="sourit" className="absolute right-3 top-1 z-10" />
-        <p className="kicker relative">Le carnet de {family?.name ?? 'ta famille'}</p>
+        <p className="kicker relative">Le carnet de {family?.name ?? 'ta famille'}
+          <KitchenDoodle name="spoon" size={20} className="inline-block ml-2 -mt-1 rotate-12 opacity-60 align-middle doodle-float" aria-hidden="true" />
+        </p>
         <h1 id="home-title" className="relative font-serif text-4xl font-semibold mt-1">
           {greeting()}, {profile?.display_name}
         </h1>
