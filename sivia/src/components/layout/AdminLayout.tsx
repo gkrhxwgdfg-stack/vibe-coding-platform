@@ -14,9 +14,10 @@ const navItems = [
 ]
 
 /**
- * Coque de l'administration : thème "arrière-cuisine" (encre profonde,
- * texte papier — contraste élevé conservé), navigation horizontale en
- * haut (mobile-first), aucun lien depuis l'interface familiale.
+ * Coque de l'administration : thème clair moderne identique à l'app
+ * (cartes blanches, encre profonde), distinction par le badge
+ * « Arrière-cuisine ». Navigation horizontale en haut (mobile-first),
+ * aucun lien depuis l'interface familiale.
  */
 export function AdminLayout() {
   const { profile, signOut } = useAuth()
@@ -24,14 +25,14 @@ export function AdminLayout() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-dvh flex flex-col bg-encre text-papier">
-      <header className="sticky top-0 z-40 safe-area-pt border-b border-papier/15 bg-encre/95 backdrop-blur">
+    <div className="min-h-dvh flex flex-col bg-papier text-encre">
+      <header className="sticky top-0 z-40 safe-area-pt border-b border-encre/10 glass-papier">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <span className="font-serif font-semibold text-2xl truncate">
               Sivia<span className="text-tomate">.</span>
             </span>
-            <span className="kicker !text-papier/70 border border-papier/25 rounded-full px-2.5 py-1 whitespace-nowrap">
+            <span className="kicker !text-encre-doux border border-encre/15 bg-carte rounded-full px-2.5 py-1 whitespace-nowrap">
               Arrière-cuisine
             </span>
           </div>
@@ -39,7 +40,7 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-sm font-bold border-2 border-papier/30 hover:bg-papier/10"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-sm font-bold border-2 border-encre/20 hover:bg-encre/5"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               Le carnet
@@ -51,7 +52,7 @@ export function AdminLayout() {
                 navigate('/connexion')
               }}
               aria-label="Se déconnecter de l'administration"
-              className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border-2 border-papier/30 hover:bg-tomate hover:border-tomate"
+              className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border-2 border-encre/20 text-encre hover:bg-tomate hover:border-tomate hover:text-white"
             >
               <LogOut size={18} aria-hidden="true" />
             </button>
@@ -67,7 +68,7 @@ export function AdminLayout() {
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-1.5 min-h-11 px-3.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors',
-                      isActive ? 'bg-papier text-encre' : 'text-papier/70 hover:text-papier hover:bg-papier/10',
+                      isActive ? 'bg-encre text-papier' : 'text-encre-doux hover:text-encre hover:bg-encre/5',
                     )
                   }
                 >
@@ -83,7 +84,7 @@ export function AdminLayout() {
       <main key={location.pathname} className="anim-enter flex-1 w-full max-w-4xl mx-auto px-4 py-6">
         <Outlet />
         {profile && (
-          <p className="mt-10 text-center text-sm text-papier/50">
+          <p className="mt-10 text-center text-sm text-encre-doux/70">
             Connecté en tant qu’administrateur : {profile.display_name}
           </p>
         )}

@@ -13,7 +13,7 @@ const variants: Record<ButtonVariant, string> = {
   // Primaire : tomate pleine — le geste le plus important de l'écran (§6.1).
   // La forme (pilule) et la hauteur viennent de la taille, jamais de la variante.
   primary:
-    'bg-tomate text-white hover:bg-[#a72f23] border-transparent',
+    'bg-tomate text-white hover:bg-[#a72f23] border-transparent shadow-[0_1px_2px_rgba(28,25,23,0.12),0_6px_16px_-6px_rgba(201,58,43,0.45)] hover:-translate-y-px',
   // Secondaire : transparent, bordure 2 px vert, texte vert (§6.1)
   secondary:
     'bg-transparent text-vert border-vert hover:bg-vert-clair',
@@ -46,7 +46,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-bold border-2 transition-[filter,colors] duration-200 ease-out',
+        'inline-flex items-center justify-center gap-2 font-bold border-2 transition-[filter,colors,transform,box-shadow] duration-200 ease-out',
         'cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98]',
         variants[variant],
         sizes[size],

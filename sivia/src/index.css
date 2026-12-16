@@ -8,72 +8,72 @@
 
 @theme {
   /* ============================================================
-     Palette « Farine & Blé » — tokens canoniques.
-     Rôles non échangeables : vert = structure · tomate = action et
-     émotion · blé = lumière et décor (jamais du texte).
+     Palette moderne — fond clair neutre chaud, cartes blanches nettes,
+     encre profonde, un accent tomate (action) et un vert structure.
+     Rôles non échangeables : vert = structure · tomate = action ·
+     blé = décor uniquement (jamais du texte).
      ============================================================ */
-  --color-papier: #faf5ea;
-  --color-carte: #fffdf8;
-  --color-encre: #2a211b;
-  --color-encre-doux: #6b5d4f;
-  --color-vert: #2e5939;
-  --color-vert-clair: #e7efe3;
+  --color-papier: #f6f5f1;
+  --color-carte: #ffffff;
+  --color-encre: #1c1917;
+  --color-encre-doux: #6d675e;
+  --color-vert: #2f6b4f;
+  --color-vert-clair: #e9f2ec;
   --color-tomate: #c93a2b;
-  --color-tomate-clair: #fae9e4;
+  --color-tomate-clair: #fdece8;
   --color-ble: #8a5a2b;
-  --color-ble-clair: #f2efe9;
+  --color-ble-clair: #f3efe8;
   --color-cannelle: #8a5a2b;
   --color-bois: #b08968;
 
-  /* Alias hérités : l'ancienne palette est migrée sur Farine & Blé.
-     Aucun beige, aucun orange ne subsiste — les rôles sont respectés. */
+  /* Alias hérités : migrés sur la palette moderne. */
   --color-terra: #c93a2b;
   --color-terra-dark: #a72f23;
   --color-moutarde: #8a5a2b;
-  --color-moutarde-soft: #f2efe9;
-  --color-bleu: #2e5939;
-  --color-bleu-dark: #2e5939;
-  --color-lin: #faf5ea;
+  --color-moutarde-soft: #f3efe8;
+  --color-bleu: #2f6b4f;
+  --color-bleu-dark: #24523c;
+  --color-lin: #f6f5f1;
   --color-creme: #ffffff;
-  --color-encre-soft: #6b5d4f;
-  --color-sauge: #2e5939;
-  --color-sauge-dark: #2e5939;
-  --color-sauge-ink: #2e5939;
+  --color-encre-soft: #6d675e;
+  --color-sauge: #2f6b4f;
+  --color-sauge-dark: #24523c;
+  --color-sauge-ink: #2f6b4f;
   --color-carmine: #c93a2b;
   --color-brun: #8a5a2b;
   --color-brun-soft: #8a5a2b;
   --color-ficelle: #8a5a2b;
 
   --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-hand: "Fraunces", Georgia, serif;
 
-  --radius-sivia: 20px;
+  --radius-sivia: 16px;
 
-  /* Ombres chaudes uniquement — jamais de gris froid */
-  --shadow-soft: 0 10px 30px rgba(63, 44, 26, 0.1);
-  --shadow-card: 0 6px 18px -10px rgba(63, 44, 26, 0.18);
-  --shadow-sivia: 0 10px 30px rgba(63, 44, 26, 0.1);
+  /* Ombres modernes douces, légèrement chaudes */
+  --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.05), 0 12px 32px -12px rgba(28, 25, 23, 0.14);
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 6px 18px -10px rgba(28, 25, 23, 0.12);
+  --shadow-sivia: 0 1px 2px rgba(28, 25, 23, 0.05), 0 12px 32px -12px rgba(28, 25, 23, 0.14);
 }
 
 /* Variables canoniques du dossier d'int\u00e9gration (\u00a72.1) */
 :root {
-  --sivia-papier: #faf5ea;
-  --sivia-carte: #fffdf8;
-  --sivia-encre: #2a211b;
-  --sivia-encre-doux: #6b5d4f;
-  --sivia-vert: #2e5939;
-  --sivia-vert-clair: #e7efe3;
+  --sivia-papier: #f6f5f1;
+  --sivia-carte: #ffffff;
+  --sivia-encre: #1c1917;
+  --sivia-encre-doux: #6d675e;
+  --sivia-vert: #2f6b4f;
+  --sivia-vert-clair: #e9f2ec;
   --sivia-tomate: #c93a2b;
-  --sivia-tomate-clair: #fae9e4;
+  --sivia-tomate-clair: #fdece8;
   --sivia-ble: #8a5a2b;
-  --sivia-ble-clair: #f2efe9;
+  --sivia-ble-clair: #f3efe8;
   --sivia-cannelle: #8a5a2b;
   --sivia-bois: #b08968;
-  --sivia-radius: 20px;
-  --sivia-ombre: 0 10px 30px rgba(63, 44, 26, 0.1);
+  --sivia-radius: 16px;
+  --sivia-ombre: 0 1px 2px rgba(28, 25, 23, 0.05), 0 12px 32px -12px rgba(28, 25, 23, 0.14);
   --sivia-font-display: "Fraunces", Georgia, serif;
-  --sivia-font-corps: "Nunito", system-ui, sans-serif;
+  --sivia-font-corps: "Inter", system-ui, sans-serif;
 }
 
 /* Grande typographie de base : priorité accessibilité (grands-parents) */
@@ -87,23 +87,21 @@ body {
   font-family: var(--font-sans);
   color: var(--color-encre);
   line-height: 1.6;
-  /* Papier légèrement vieilli : taches d'âge (foxing) cannelle très subtiles */
+  /* Fond moderne : plat neutre chaud + léger dégradé de lumière en haut */
   background:
-    radial-gradient(58% 42% at 8% 12%, rgba(138, 90, 42, 0.05) 0%, transparent 60%),
-    radial-gradient(42% 34% at 92% 78%, rgba(138, 90, 42, 0.045) 0%, transparent 55%),
-    radial-gradient(30% 26% at 75% 22%, rgba(42, 33, 27, 0.03) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(47, 107, 79, 0.045) 0%, transparent 240px),
     var(--sivia-papier);
   min-height: 100dvh;
 }
 
-/* Grain papier : le numérique doit avoir une odeur de papier */
+/* Grain très discret — texture papier conservée, dosage moderne */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.05;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 
@@ -147,22 +145,22 @@ h3 {
 /* Utilitaires maison */
 @utility card-surface {
   background-color: var(--sivia-carte);
-  border: 1.5px solid rgba(63, 44, 26, 0.1);
+  border: 1px solid rgba(28, 25, 23, 0.08);
   border-radius: var(--sivia-radius);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 
-/* Variante « carte secondaire » : fond sauge pour aérer sans multiplier le bleu */
+/* Variante « carte secondaire » : fond vert-clair pour aérer sans multiplier les couleurs */
 @utility card-surface-sauge {
   background-color: var(--sivia-vert-clair);
-  border: 1.5px solid rgba(46, 89, 57, 0.3);
+  border: 1px solid rgba(47, 107, 79, 0.22);
   border-radius: var(--sivia-radius);
   box-shadow: none;
 }
 
 @utility kicker {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--sivia-vert);
   font-weight: 800;
@@ -788,13 +786,15 @@ html.reading-xl .card-pad {
 }
 
 /* ============================================================
-   Panneau d'administration (« l'arrière-cuisine ») — thème encre
-   profonde, texte papier : contraste AA conservé, ambiance distincte.
+   Panneau d'administration (« l'arrière-cuisine ») — thème clair moderne,
+   identique à l'app : cartes blanches, bord fin encre, ombre douce.
+   Distinction par le badge « Arrière-cuisine », pas par un thème sombre.
    ============================================================ */
 @utility admin-card {
-  background-color: rgba(250, 245, 234, 0.06);
-  border: 1.5px solid rgba(250, 245, 234, 0.16);
+  background-color: var(--sivia-carte);
+  border: 1px solid rgba(28, 25, 23, 0.1);
   border-radius: var(--sivia-radius);
+  box-shadow: var(--shadow-card);
 }
 
 /* Soulèvement doux d'une carte au survol (bibliothèque, admin) */
@@ -826,15 +826,15 @@ html.reading-xl .card-pad {
    ============================================================ */
 @media (prefers-contrast: more) {
   body {
-    background: #fffdf8;
+    background: #ffffff;
   }
 
   .filet-double {
-    border-top: 3px double rgba(42, 33, 27, 0.85);
+    border-top: 3px double rgba(28, 25, 23, 0.85);
   }
 
   .card-surface {
-    border: 2px solid rgba(107, 93, 79, 0.9);
+    border: 2px solid rgba(109, 103, 94, 0.9);
   }
 
   .folio,
@@ -886,15 +886,15 @@ html.reading-xl .card-pad {
    backdrop-blur + saturate : le verre « vivant » des OS modernes,
    dans la couleur de la maison (jamais de gris froid). */
 .glass-papier {
-  background-color: rgba(250, 245, 234, 0.82);
-  -webkit-backdrop-filter: blur(14px) saturate(1.35);
-  backdrop-filter: blur(14px) saturate(1.35);
+  background-color: rgba(246, 245, 241, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
 }
 
 .glass-carte {
-  background-color: rgba(255, 253, 248, 0.86);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
 /* Pilule de navigation : sous l'onglet actif, un trait court s'étire

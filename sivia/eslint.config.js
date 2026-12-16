@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  // dist = build ; supabase/functions = fonctions edge Deno (runtime Deno,
+  // pas le build Vite) — hors périmètre du lint applicatif.
+  { ignores: ['dist', 'supabase/functions/**'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

@@ -45,12 +45,12 @@ export function buildRecipePrintHtml(recipe: RecipeWithMeta, familyName: string)
 <title>${escapeHtml(recipe.title)} — Sivia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Fraunces:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;600;700;800&family=Fraunces:wght@500;700&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 24px; color: #2a211b;
-    font-family: "Nunito", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+    font-family: "Inter", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
     background: #faf5ea;
   }
   .page { max-width: 720px; margin: 0 auto; background: #fffdf8; padding: 40px;
@@ -93,7 +93,7 @@ export function buildRecipePrintHtml(recipe: RecipeWithMeta, familyName: string)
            color: #c93a2b; display: inline-flex; flex-direction: column; align-items: center;
            justify-content: center; text-align: center; transform: rotate(-8deg);
            font-family: "Fraunces", Georgia, serif; font-weight: 700; text-transform: uppercase; }
-  .stamp small { font-family: "Nunito", sans-serif; font-size: 9px; letter-spacing: .12em; }
+  .stamp small { font-family: "Inter", sans-serif; font-size: 9px; letter-spacing: .12em; }
   .stamp span { font-size: 17px; text-transform: none; padding: 0 8px; line-height: 1.15; }
   @media print {
     body { background: #fff; padding: 0; }
