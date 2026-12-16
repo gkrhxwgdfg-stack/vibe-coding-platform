@@ -61,7 +61,13 @@ Deno.serve(async (req) => {
 
     // Retrouve le client Stripe de la famille (colonnes persistées, puis
     // session checkout via client_reference_id, puis metadata d'abonnement).
-    const { customerId } = await resolveStripeLink(stripe, admin, familyId)
+    let customerId: string | null = null
+    try {
+      customerId = (await resolveStripeLink(stripe, admin, familyId)).customerId
+    } catch (err) {
+      console.error('resolveStripeLink:', err)
+      return json({ ok: false, reason: 'Impossible de retrouver ton abonnement Stripe. Réessaie dans un instant.' }, 200)
+    }
 
     if (!customerId) {
       return json({ ok: false, reason: 'Aucun abonnement actif — essai sans carte bancaire, rien à modifier pour l’instant.' }, 200)

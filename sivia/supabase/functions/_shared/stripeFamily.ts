@@ -66,14 +66,15 @@ export async function resolveStripeLink(
     }
   }
 
-  // 3. metadata d'abonnement
+  // 3. metadata d'abonnement — requête en AND pur uniquement (l'API Stripe
+  //    refuse tout mélange AND/OR), filtrage du status côté code.
   if (!subscriptionId) {
     try {
       const search = await stripe.subscriptions.search({
-        query: `metadata['family_id']:'${familyId}' AND (status:'active' OR status:'trialing')`,
-        limit: 1,
+        query: `metadata['family_id']:'${familyId}'`,
+        limit: 10,
       })
-      const sub = search.data[0]
+      const sub = search.data.find((s) => s.status === 'active' || s.status === 'trialing') ?? search.data[0]
       if (sub) {
         subscriptionId = sub.id
         if (!customerId) {
