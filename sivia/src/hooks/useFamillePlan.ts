@@ -30,6 +30,18 @@ export function useFamillePlan() {
 
   useEffect(() => {
     refetch()
+    // Rafraîchit le plan au retour dans l'onglet : après un paiement ou une
+    // annulation faits sur Stripe (portail), le webhook met à jour la base,
+    // et l'app reflète le changement dès le retour sur la page.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refetch()
+    }
+    window.addEventListener('focus', onVisible)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener('focus', onVisible)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [refetch])
 
   /** Ouvre l'essai de 7 jours, sans carte bancaire (autorisé par le guard

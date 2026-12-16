@@ -114,17 +114,20 @@ export function FamilyPage() {
   const [cancelling, setCancelling] = useState(false)
   const [portalLoading, setPortalLoading] = useState(false)
   const [planError, setPlanError] = useState<string | null>(null)
+  const [planNotice, setPlanNotice] = useState<string | null>(null)
 
   async function handleCancelSubscription() {
     setCancelling(true)
     setPlanError(null)
+    setPlanNotice(null)
     const { data, error } = await supabase.functions.invoke('cancel-subscription')
     setCancelling(false)
     setCancelOpen(false)
     if (error || !data?.ok) {
-      setPlanError(data?.error ?? "L'annulation a échoué. Réessaie dans un instant.")
+      setPlanError(data?.error ?? "L'annulation a échoué. Réessaie dans un instant — ou annule directement depuis le portail Stripe (bouton « Changer le mode de paiement »).")
       return
     }
+    setPlanNotice("C'est annulé — le carnet repasse en lecture seule, tes recettes restent consultables.")
     await refetchPlan()
   }
 
@@ -435,16 +438,24 @@ export function FamilyPage() {
         </PremiumGate>
       )}
 
-      {/* Sivia Plus : état du plan + annulation facile */}
-      {info && (info.plan === 'actif' || info.plan === 'essai') && (
+      {/* Sivia Plus : état du plan — affiché pour TOUS les états pour que le
+          changement (annulation Stripe, fin d'essai) soit visible immédiatement */}
+      {info && (
         <section aria-labelledby="plan-title" className="mb-6">
           <Card>
             <CardHeader kicker="Sivia Plus" title="Abonnement de la famille" />
             <p className="text-sm text-encre-doux mb-4">
               {info.plan === 'actif'
                 ? `Actif jusqu’au ${new Date(info.plan_expires_at ?? '').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} — toute la famille en profite.`
-                : 'Essai en cours — 7 jours, sans carte bancaire, pour profiter du carnet complet.'}
+                : info.plan === 'essai'
+                  ? 'Essai en cours — 7 jours, sans carte bancaire, pour profiter du carnet complet.'
+                  : info.plan === 'expire'
+                    ? `Abonnement terminé${info.plan_expires_at ? ` le ${new Date(info.plan_expires_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''} — le carnet est en lecture seule.`
+                    : dejaEssai
+                      ? 'Essai déjà utilisé — le carnet est en lecture seule.'
+                      : 'Plan gratuit — le carnet est en lecture seule.'}
             </p>
+            {planNotice && <p className="text-vert font-bold mb-3" role="status">{planNotice}</p>}
             {planError && <p className="text-tomate font-bold mb-3" role="alert">{planError}</p>}
             {cancelOpen ? (
               <ConfirmDialog
@@ -456,13 +467,22 @@ export function FamilyPage() {
               />
             ) : (
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => void handlePortal()} disabled={portalLoading || cancelling}>
-                  <CreditCard size={18} aria-hidden="true" />
-                  {portalLoading ? 'Ouverture…' : 'Changer le mode de paiement'}
-                </Button>
-                <Button variant="ghost" onClick={() => setCancelOpen(true)} disabled={cancelling || portalLoading}>
-                  {cancelling ? 'Annulation…' : 'Annuler l’essai / l’abonnement'}
-                </Button>
+                {(info.plan === 'actif' || info.plan === 'essai') && (
+                  <>
+                    <Button variant="outline" onClick={() => void handlePortal()} disabled={portalLoading || cancelling}>
+                      <CreditCard size={18} aria-hidden="true" />
+                      {portalLoading ? 'Ouverture…' : 'Changer le mode de paiement'}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setCancelOpen(true)} disabled={cancelling || portalLoading}>
+                      {cancelling ? 'Annulation…' : 'Annuler l’essai / l’abonnement'}
+                    </Button>
+                  </>
+                )}
+                {(info.plan === 'expire' || (info.plan === 'gratuit' && dejaEssai)) && (
+                  <Button variant="primary" onClick={() => setPaywallOpen(true)}>
+                    Réactiver Sivia Plus
+                  </Button>
+                )}
               </div>
             )}
           </Card>
