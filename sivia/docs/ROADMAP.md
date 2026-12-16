@@ -63,3 +63,13 @@
   (le CLI est refusé sur ce dépôt).
 - Avant chaque livraison : `npm run type-check && npm run lint && npm run build`.
 - Voir `docs/ARCHITECTURE.md` (prompt de reprise) et `docs/stripe.md` (checklist live).
+
+## Audit complet des parcours & états d'erreur (16/12, PM)
+
+Parcours audités : auth (login/signup/mot-de-passe oublié/réinitialisation), invitation (token, expiration, lien invalide), onboarding (créer/rejoindre une famille), accueil, recettes (liste/recherche/filtres, détail, création/édition, photo, scellé, favoris, cuisson, PDF), commentaires, famille (membres, arbre, invitations, plan/abonnement, portail, annulation), profil (édition, export RGPD, suppression de compte), admin (6 pages), pages légales, 404.
+
+- **États d'erreur** : présents sur toutes les pages et hooks (`error` + `role="alert"` + `friendlyError`) ; états vides (`EmptyState`) et chargement (`Spinner`/squelettes) partout.
+- **Edge functions** : `billing-portal`, `cancel-subscription`, `stripe-webhook`, `send-invitation-email` avec try/catch + JSON explicite ; **`delete-account` durcie** (try/catch global ajouté dans cette branche).
+- **Paiement** : paywall (essai 7j / liste d'attente / liens Stripe), portail avec fallback login_page, annulation avec fallback local — vérifiés en live côté Stripe.
+- **Seuls placeholders restants** : 2 champs légaux dans `LegalPages.tsx` (téléphone éditeur LCEN, médiateur CECMC) — valeurs à fournir par Gaspar, bloquants uniquement pour l'ouverture des paiements réels, pas pour l'usage.
+- **Vérifications** : `npm run build` ✅, `tsc` ✅, eslint **0 erreur**, scan apostrophes Deno ✅.

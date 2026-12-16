@@ -43,6 +43,7 @@ function cheminStorage(url: string | null | undefined): string | null {
 }
 
 Deno.serve(async (req) => {
+  try {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   if (!token) return json({ error: 'Non authentifié.' }, 401)
 
@@ -115,4 +116,8 @@ Deno.serve(async (req) => {
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
   if (deleteError) return json({ error: 'Suppression impossible pour le moment.' }, 500)
   return json({ ok: true })
+  } catch (err) {
+    console.error('delete-account:', err)
+    return json({ error: 'Suppression impossible pour le moment. Réessaie dans un instant.' }, 500)
+  }
 })
