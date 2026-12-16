@@ -21,7 +21,7 @@ export function useFamillePlan() {
     setLoading(true)
     const { data } = await supabase
       .from('families')
-      .select('plan, plan_started_at, plan_expires_at, plan_source')
+      .select('plan, plan_started_at, plan_expires_at, plan_source, stripe_cancel_at')
       .eq('id', family.id)
       .maybeSingle()
     setInfo((data as PlanInfo | null) ?? null)

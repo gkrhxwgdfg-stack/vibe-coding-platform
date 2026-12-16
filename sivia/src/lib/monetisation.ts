@@ -23,6 +23,8 @@ export interface PlanInfo {
   plan_started_at: string | null
   plan_expires_at: string | null
   plan_source: PlanSource | null
+  /** Annulation programmée côté Stripe (cancel_at_period_end) — null sinon */
+  stripe_cancel_at: string | null
 }
 
 /** Tarifs Sivia Plus — un seul plan, deux durées. */
