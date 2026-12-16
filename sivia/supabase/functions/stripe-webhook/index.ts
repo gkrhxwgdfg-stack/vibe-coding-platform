@@ -88,9 +88,18 @@ async function expirationAbonnement(subscriptionId: string) {
 }
 
 
-/** Famille d'un abonnement : metadata family_id (posée au checkout), sinon via le customer. */
+/** Famille d'un abonnement : metadata family_id (posée au checkout), sinon
+ *  lookup en base via stripe_customer_id (persistant, migration 0020). */
 async function familleDepuisAbonnement(sub: Stripe.Subscription): Promise<string | null> {
-  return (sub.metadata?.family_id as string | undefined) ?? null
+  const meta = sub.metadata?.family_id as string | undefined
+  if (meta) return meta
+  if (typeof sub.customer !== 'string') return null
+  const { data } = await admin()
+    .from('families')
+    .select('id')
+    .eq('stripe_customer_id', sub.customer)
+    .maybeSingle()
+  return (data as { id: string } | null)?.id ?? null
 }
 
 /** E-mail du payeur d'un abonnement (customer Stripe). */
@@ -158,6 +167,17 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
           })
         } catch (metaErr) {
           console.error('metadata abonnement non écrite (non bloquant):', metaErr)
+        }
+        // Persiste customer/subscription sur la famille (migration 0020) :
+        // le portail client et l'annulation s'appuient dessus. Non bloquant.
+        try {
+          const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id
+          await admin()
+            .from('families')
+            .update({ stripe_customer_id: customerId ?? null, stripe_subscription_id: session.subscription })
+            .eq('id', familyId)
+        } catch (linkErr) {
+          console.error('lien stripe famille non persisté (non bloquant):', linkErr)
         }
       } else if (familyId && session.mode === 'payment') {
         // Paiement unique (ex. le livre imprimé) : rien à activer côté plan.
