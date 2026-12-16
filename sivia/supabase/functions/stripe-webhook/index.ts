@@ -110,12 +110,12 @@ async function emailDepuisAbonnement(sub: Stripe.Subscription): Promise<string |
   return customer.email ?? null
 }
 
-/** Passe une famille en « expiré » (fin d'essai non payé) — service_role autorisé. */
+/** Passe une famille en « expiré » (fin d'essai non payé / résiliation définitive). */
 async function expirerFamille(familyId: string) {
   const supabase = admin()
   const { error } = await supabase
     .from('families')
-    .update({ plan: 'expire', plan_expires_at: new Date().toISOString() })
+    .update({ plan: 'expire', plan_expires_at: new Date().toISOString(), stripe_cancel_at: null })
     .eq('id', familyId)
   if (error) console.error('expirerFamille:', familyId, error)
   else console.log('famille passée en expire', familyId)
@@ -206,8 +206,19 @@ Deno.serve(withSupabase({ auth: 'none' }, async (req) => {
     }
 
     if (event.type === 'customer.subscription.updated') {
-      // Essai → actif : confirmation de bienvenue.
       const sub = event.data.object as Stripe.Subscription
+      // Annulation programmée (portail Stripe, cancel_at_period_end) :
+      // on publie la date sur la famille pour que le front n'affiche plus
+      // que « Réactiver ».
+      const familyIdUpd = await familleDepuisAbonnement(sub)
+      if (familyIdUpd) {
+        const cancelAt = sub.cancel_at_period_end && sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : null
+        await admin()
+          .from('families')
+          .update({ stripe_cancel_at: cancelAt })
+          .eq('id', familyIdUpd)
+      }
+      // Essai → actif : confirmation de bienvenue.
       const previous = (event.data as { previous_attributes?: { status?: string } }).previous_attributes?.status
       if (previous === 'trialing' && sub.status === 'active') {
         const familyId = await familleDepuisAbonnement(sub)
