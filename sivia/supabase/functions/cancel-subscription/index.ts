@@ -69,8 +69,13 @@ Deno.serve(async (req) => {
     //  puis metadata d'abonnement.
     let subscriptionId: string | null = null
     if (stripe) {
-      const link = await resolveStripeLink(stripe, admin, familyId)
-      subscriptionId = link.subscriptionId
+      try {
+        const link = await resolveStripeLink(stripe, admin, familyId)
+        subscriptionId = link.subscriptionId
+      } catch (err) {
+        console.error('resolveStripeLink:', err)
+        return json({ error: "L'annulation a échoué (recherche de l'abonnement). Annule directement depuis le portail Stripe.", step: 'resolve' }, 500)
+      }
     } else {
       console.warn('STRIPE_SECRET_KEY absent : recherche d’abonnement ignorée')
     }

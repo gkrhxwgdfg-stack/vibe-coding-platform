@@ -124,7 +124,21 @@ export function FamilyPage() {
     setCancelling(false)
     setCancelOpen(false)
     if (error || !data?.ok) {
-      setPlanError(data?.error ?? "L'annulation a échoué. Réessaie dans un instant — ou annule directement depuis le portail Stripe (bouton « Changer le mode de paiement »).")
+      let reason: string | undefined = data?.error
+      if (!reason && error && 'context' in error && error.context instanceof Response) {
+        try {
+          const body = await error.context.json()
+          reason = body?.error
+        } catch { /* corps non JSON */ }
+      }
+      // Fallback : ouvrir le portail Stripe (login_page de la config), où
+      // l'annulation est possible directement (subscription_cancel activé).
+      if (!reason) {
+        window.open(PORTAIL_STripe_LOGIN_URL, '_blank', 'noopener')
+        setPlanError("Annule directement dans le portail Stripe ouvert dans un nouvel onglet (connecte-toi avec l'e-mail du paiement).")
+        return
+      }
+      setPlanError(reason)
       return
     }
     setPlanNotice("C'est annulé — le carnet repasse en lecture seule, tes recettes restent consultables.")
