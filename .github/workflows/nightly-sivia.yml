@@ -1,0 +1,39 @@
+name: Sivia — CI nocturne
+
+# filet de sécurité quotidien : build + lint + type-check de l'app Sivia
+# chaque nuit à 5h (heure de Paris, UTC+1 en hiver / UTC+2 en été — cron en UTC,
+# 4h UTC = 5h hiver, 3h UTC = 5h été ; on cale 4h UTC, proche de 5h toute l'année).
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sivia-nightly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sivia/package-lock.json
+      - name: Install
+        working-directory: sivia
+        run: npm ci
+      - name: Type-check
+        working-directory: sivia
+        run: npm run type-check
+      - name: Lint
+        working-directory: sivia
+        run: npm run lint
+      - name: Build
+        working-directory: sivia
+        run: npm run build

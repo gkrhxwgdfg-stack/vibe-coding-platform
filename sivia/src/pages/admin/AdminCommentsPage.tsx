@@ -36,7 +36,7 @@ export function AdminCommentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="kicker !text-papier/60 mb-1">Modération (DSA, art. 16)</p>
+        <p className="kicker !text-encre-doux mb-1">Modération (DSA, art. 16)</p>
         <h1 className="font-serif text-3xl font-semibold">Commentaires ({comments.length})</h1>
       </div>
 
@@ -49,20 +49,20 @@ export function AdminCommentsPage() {
       {loading ? (
         <Spinner label="On lit les fils de vie…" />
       ) : comments.length === 0 ? (
-        <p className="text-papier/60">Aucun commentaire pour l'instant.</p>
+        <p className="text-encre-doux">Aucun commentaire pour l'instant.</p>
       ) : (
         <ul className="space-y-2">
           {comments.map((c, i) => (
             <li key={c.id} className="admin-card card-hover p-4 anim-pop" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm text-papier/60 mb-1">
+                  <p className="text-sm text-encre-doux mb-1">
                     {c.author_name ?? 'Auteur inconnu'}
                     {c.recipe_title ? ` sur « ${c.recipe_title} »` : ' (planche familiale)'} · {formatDate(c.created_at)}
                   </p>
                   <p className="break-words">{c.body ?? ''}</p>
                   {c.photo_url && (
-                    <p className="mt-1 inline-flex items-center gap-1 text-sm text-papier/60">
+                    <p className="mt-1 inline-flex items-center gap-1 text-sm text-encre-doux">
                       <ImageIcon size={14} aria-hidden="true" /> photo jointe
                     </p>
                   )}
@@ -79,7 +79,7 @@ export function AdminCommentsPage() {
                     type="button"
                     onClick={() => setConfirmId(c.id)}
                     aria-label="Supprimer ce commentaire"
-                    className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-papier/70 hover:text-tomate hover:bg-papier/10"
+                    className="hit-44 shrink-0 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-encre-doux hover:text-tomate hover:bg-encre/5"
                   >
                     <Trash2 size={18} aria-hidden="true" />
                   </button>

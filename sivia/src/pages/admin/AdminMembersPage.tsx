@@ -56,7 +56,7 @@ export function AdminMembersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="kicker !text-papier/60 mb-1">Comptes</p>
+        <p className="kicker !text-encre-doux mb-1">Comptes</p>
         <h1 className="font-serif text-3xl font-semibold">Membres ({members.length})</h1>
       </div>
 
@@ -69,7 +69,7 @@ export function AdminMembersPage() {
       {loading ? (
         <Spinner label="On dénombre la famille élargie…" />
       ) : members.length === 0 ? (
-        <p className="text-papier/60">Aucun membre.</p>
+        <p className="text-encre-doux">Aucun membre.</p>
       ) : (
         <ul className="space-y-2">
           {members.map((m, i) => {
@@ -81,11 +81,11 @@ export function AdminMembersPage() {
                     <p className="font-bold truncate">
                       {m.display_name}
                       {m.is_admin && (
-                        <span className="ml-2 text-xs font-bold text-papier/70 border border-papier/30 rounded-full px-2 py-0.5">admin</span>
+                        <span className="ml-2 text-xs font-bold text-encre-doux border border-encre/15 rounded-full px-2 py-0.5">admin</span>
                       )}
-                      {isSelf && <span className="ml-2 text-xs text-papier/50">(toi)</span>}
+                      {isSelf && <span className="ml-2 text-xs text-encre-doux/70">(toi)</span>}
                     </p>
-                    <p className="text-sm text-papier/60 truncate">
+                    <p className="text-sm text-encre-doux truncate">
                       {m.family_name ?? 'Sans famille'}
                       {m.family_role ? ` · ${m.family_role}` : ''} · inscrit le {formatDate(m.created_at)}
                     </p>
@@ -105,7 +105,7 @@ export function AdminMembersPage() {
                         onClick={() => setConfirmAdmin(m)}
                         aria-label={m.is_admin ? `Retirer le rôle admin à ${m.display_name}` : `Nommer ${m.display_name} admin`}
                         title={isSelf ? 'Tu ne peux pas modifier ton propre rôle' : undefined}
-                        className="hit-44 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-papier/70 hover:text-papier hover:bg-papier/10 disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="hit-44 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-encre-doux hover:text-encre hover:bg-encre/5 disabled:opacity-35 disabled:cursor-not-allowed"
                       >
                         {m.is_admin ? <ShieldOff size={18} aria-hidden="true" /> : <ShieldCheck size={18} aria-hidden="true" />}
                       </button>
@@ -123,7 +123,7 @@ export function AdminMembersPage() {
                         disabled={!m.family_id}
                         onClick={() => setConfirmRemove(m)}
                         aria-label={`Retirer ${m.display_name} de sa famille`}
-                        className="hit-44 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-papier/70 hover:text-tomate hover:bg-papier/10 disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="hit-44 min-h-11 min-w-11 rounded-full inline-flex items-center justify-center text-encre-doux hover:text-tomate hover:bg-encre/5 disabled:opacity-35 disabled:cursor-not-allowed"
                       >
                         <UserMinus size={18} aria-hidden="true" />
                       </button>

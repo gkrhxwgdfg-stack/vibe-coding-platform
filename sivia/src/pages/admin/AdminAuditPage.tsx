@@ -35,7 +35,7 @@ export function AdminAuditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="kicker !text-papier/60 mb-1">Traçabilité</p>
+        <p className="kicker !text-encre-doux mb-1">Traçabilité</p>
         <h1 className="font-serif text-3xl font-semibold">Journal des actions admin</h1>
       </div>
 
@@ -48,13 +48,13 @@ export function AdminAuditPage() {
       {loading ? (
         <Spinner label="On relit le journal…" />
       ) : entries.length === 0 ? (
-        <p className="text-papier/60">Aucune action journalisée pour l'instant.</p>
+        <p className="text-encre-doux">Aucune action journalisée pour l'instant.</p>
       ) : (
         <ul className="space-y-2">
           {entries.map((e, i) => (
             <li key={e.id} className="admin-card px-4 py-3 anim-pop" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
               <p className="font-bold">{ACTION_LABELS[e.action] ?? e.action}</p>
-              <p className="text-sm text-papier/60">
+              <p className="text-sm text-encre-doux">
                 par {e.admin_name ?? 'admin inconnu'} · {formatDate(e.created_at)}
                 {e.detail ? ` · ${e.detail}` : ''}
               </p>
