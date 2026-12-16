@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { addComment } from '@/services/comments'
 import { generateFamilyBookPdf } from '@/services/familyBookPdf'
 import { invitationLink } from '@/lib/paths'
+import { PORTAIL_STripe_LOGIN_URL } from '@/lib/paiement'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -142,7 +143,14 @@ export function FamilyPage() {
           reason = body?.error ?? body?.reason
         } catch { /* corps non JSON */ }
       }
-      setPlanError(reason ?? "Le portail de paiement n'a pas pu s'ouvrir. Réessaie dans un instant.")
+      // Fallback : ouvrir directement la page de connexion du portail Stripe
+      // (config bpc_…, login_page activée) — le client s'y identifie par e-mail.
+      if (!reason) {
+        window.open(PORTAIL_STripe_LOGIN_URL, '_blank', 'noopener')
+        setPlanError("Le portail s'ouvre dans un nouvel onglet — connecte-toi avec l'e-mail utilisé pour payer.")
+        return
+      }
+      setPlanError(reason)
       return
     }
     window.open(data.url, '_blank', 'noopener')
