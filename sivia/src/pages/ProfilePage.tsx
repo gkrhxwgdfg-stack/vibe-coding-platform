@@ -293,6 +293,13 @@ export function ProfilePage() {
                 <span className="block text-sm text-encre-doux">Tes données restent dans le cercle familial (RLS Supabase)</span>
               </span>
             </li>
+            <li className="flex items-center justify-between gap-4 py-2">
+              <span>
+                <strong>Abonnement Sivia Plus</strong>
+                <span className="block text-sm text-encre-doux">État du plan de la famille — annuler l’essai ou l’abonnement depuis la page Famille</span>
+              </span>
+              <Link to="/famille" className="text-sm text-tomate font-bold hover:underline">Gérer</Link>
+            </li>
           </ul>
           <Button variant="danger" size="lg" className="w-full mt-4" onClick={handleSignOut}>
             <LogOut size={18} aria-hidden="true" /> Se déconnecter
