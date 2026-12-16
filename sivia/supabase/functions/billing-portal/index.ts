@@ -65,16 +65,29 @@ Deno.serve(async (req) => {
     })
     const sub = search.data[0]
     if (!sub) {
-      return json({ ok: false, reason: 'Aucun abonnement actif — essai sans carte bancaire, rien à modifier.' }, 200)
+      return json({ ok: false, reason: 'Aucun abonnement actif — essai sans carte bancaire, rien à modifier pour l’instant.' }, 200)
     }
     const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
 
     const origin = req.headers.get('origin') ?? 'https://gkrhxwgdfg-stack.github.io/vibe-coding-platform'
-    const session = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: `${origin}/famille`,
-    })
-    return json({ ok: true, url: session.url })
+    try {
+      const session = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${origin}/famille`,
+      })
+      return json({ ok: true, url: session.url })
+    } catch (err) {
+      // Cas fréquent : portail client non activé dans le dashboard Stripe
+      const msg = err instanceof Error ? err.message : String(err)
+      console.error('portal session:', msg)
+      if (/portal/i.test(msg)) {
+        return json({
+          ok: false,
+          reason: 'Le portail de paiement doit être activé dans le dashboard Stripe (Billing → Portail client). Contacte-nous si le problème persiste.',
+        }, 200)
+      }
+      throw err
+    }
   } catch (err) {
     console.error('billing-portal:', err)
     return json({ error: 'Impossible d’ouvrir le portail de paiement. Réessaie dans un instant.' }, 500)

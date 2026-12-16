@@ -80,10 +80,15 @@ Deno.serve(async (req) => {
     }
 
     if (subscriptionId && stripe) {
-      await stripe.subscriptions.cancel(subscriptionId)
-      console.log('abonnement annulé', subscriptionId, 'famille', familyId)
-      // Le webhook customer.subscription.deleted passera le plan en expire.
-      return json({ ok: true, via: 'stripe' })
+      try {
+        await stripe.subscriptions.cancel(subscriptionId)
+        console.log('abonnement annulé', subscriptionId, 'famille', familyId)
+        // Le webhook customer.subscription.deleted passera le plan en expire.
+        return json({ ok: true, via: 'stripe' })
+      } catch (err) {
+        // Abonnement déjà annulé / introuvable côté Stripe : on continue en local
+        console.error('cancel stripe:', err)
+      }
     }
 
     // 2. Pas d'abonnement Stripe : essai sans carte (ou essai dont l'abonnement

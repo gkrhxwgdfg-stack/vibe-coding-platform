@@ -135,7 +135,14 @@ export function FamilyPage() {
     const { data, error } = await supabase.functions.invoke('billing-portal')
     setPortalLoading(false)
     if (error || !data?.ok || !data?.url) {
-      setPlanError(data?.reason ?? data?.error ?? "Le portail de paiement n'a pas pu s'ouvrir. Réessaie dans un instant.")
+      let reason: string | undefined = data?.reason ?? data?.error
+      if (!reason && error && 'context' in error && error.context instanceof Response) {
+        try {
+          const body = await error.context.json()
+          reason = body?.error ?? body?.reason
+        } catch { /* corps non JSON */ }
+      }
+      setPlanError(reason ?? "Le portail de paiement n'a pas pu s'ouvrir. Réessaie dans un instant.")
       return
     }
     window.open(data.url, '_blank', 'noopener')
