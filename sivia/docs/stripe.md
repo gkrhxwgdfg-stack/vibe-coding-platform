@@ -114,3 +114,20 @@ sur Sivia. À configurer sur **chaque Payment Link** (mode Live ET Test) :
 ## Si « Le portail de paiement n'a pas pu s'ouvrir »
 - Cause la plus fréquente : **portail client non activé en mode live** (étape 5) — la fonction renvoie désormais une raison explicite.
 - Sinon : lire les logs de la fonction `billing-portal` (Supabase dashboard > Functions > Logs) et vérifier `STRIPE_SECRET_KEY`.
+
+## ⚠️ Piège connu : metadata d'abonnement vide avec les Payment Links
+
+Les **Payment Links ne copient pas `client_reference_id` dans les metadata de
+l'abonnement** (vérifié en live : `metadata: {}` sur les abonnements créés).
+La source de vérité est la **session checkout** (`client_reference_id` = id de
+la famille, posé par `src/lib/paiement.ts`).
+
+Conséquences gérées côté code (migration `0020` + fonctions edge) :
+- le webhook persiste `stripe_customer_id` / `stripe_subscription_id` sur `families` ;
+- `billing-portal` et `cancel-subscription` résolvent le lien via ces colonnes,
+  puis via `checkout.sessions.search` sur `client_reference_id`, puis via metadata ;
+- `familleDepuisAbonnement` (e-mails d'essai, fin d'abonnement) retombe sur un
+  lookup en base par `stripe_customer_id` si la metadata est vide.
+
+**À faire côté Supabase** : appliquer la migration `0020_families_stripe.sql`
+(SQL Editor) pour créer les colonnes.
