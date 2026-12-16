@@ -66,7 +66,7 @@ async function activerFamille(familyId: string, expiresAt: Date) {
     console.error('activerFamille: échec update famille', familyId, updError)
     throw updError
   }
-  console.log('famille activée', familyId, 'jusqu'au', expiresAt.toISOString())
+  console.log('famille activée', familyId, 'jusqu’au', expiresAt.toISOString())
 }
 
 /** Date d'expiration d'un abonnement Stripe : fin de la période en cours.
