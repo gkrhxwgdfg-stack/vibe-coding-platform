@@ -28,6 +28,12 @@ const LIENS_DIRECTS: { annuel: string | null; mensuel: string | null } = {
   mensuel: 'https://buy.stripe.com/14AeVd0ZX7kY6Qn2pvgbm00',
 }
 
+/** Page de connexion du portail client Stripe (config `bpc_1UnFyOI8111pBNtxhfvhbB9D`,
+ *  login_page activée) : le client s'y identifie par e-mail et retrouve son portail.
+ *  Utilisée en fallback quand la fonction edge `billing-portal` ne répond pas. */
+export const PORTAIL_STripe_LOGIN_URL =
+  'https://billing.stripe.com/p/login/14AeVd0ZX7kY6Qn2pvgbm00'
+
 function lien(nom: 'annuel' | 'mensuel'): string | null {
   const env = import.meta.env[`VITE_STRIPE_LINK_${nom.toUpperCase()}`] as string | undefined
   return env?.trim() || LIENS_DIRECTS[nom] || null
