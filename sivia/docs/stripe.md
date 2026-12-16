@@ -89,3 +89,28 @@ sur Sivia. À configurer sur **chaque Payment Link** (mode Live ET Test) :
   essai + liste d'attente reste tel quel.
 - Le livre imprimé (39 €) peut être un simple Payment Link sans abonnement :
   il n'active rien côté plan, c'est un achat ponctuel.
+
+## Checklist d'activation LIVE complète (à cocher une fois, dans l'ordre)
+
+1. **Compte Stripe live activé** au nom de l'entreprise (SIRET 132 928 409 00011, RIB pro) — Dashboard > Settings.
+2. **Produits** : Sivia Plus annuel 24,99 €/an + mensuel 2,99 €/mois, TVA selon franchise (prix TTC affichés).
+3. **Payment Links live** créés, chacun avec :
+   - metadata `family_id = {family_id}` (subscription data) ;
+   - « Après le paiement » → redirection vers `https://gkrhxwgdfg-stack.github.io/vibe-coding-platform/` ;
+   - **essai de 7 jours** sur le lien d'abonnement (cohérent avec l'essai Sivia et migration 0019) ;
+   - liens copiés dans `VITE_STRIPE_LINK_*` (Actions/Vercel) ou `LIENS_DIRECTS`.
+4. **Webhook live** : endpoint `https://dnpjbvjonwrovyqjrmnw.supabase.co/functions/v1/stripe-webhook` avec les événements
+   `checkout.session.completed`, `invoice.payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end` + signing secret `whsec_...`.
+5. **Portail client activé** (obligatoire pour « Changer le mode de paiement ») :
+   Dashboard > **Settings > Billing > Customer portal** → Activate (live) → autoriser « update payment method », « cancel subscription », « view invoices » → **Save**. Return URL : l'URL de l'app (la fonction `billing-portal` passe `return_url` automatiquement).
+6. **Secrets Supabase** (déjà en place via CI, à vérifier) : `STRIPE_SECRET_KEY` (sk_live), `STRIPE_WEBHOOK_SECRET` (whsec live), `RESEND_API_KEY` (e-mails d'essai).
+7. **Secrets GitHub Actions** : `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, variables `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`.
+8. **Test de bout en bout live** :
+   - paiement test (carte 4242…) → `plan = actif` en base ;
+   - Famille → « Changer le mode de paiement » → portail Stripe s'ouvre, carte modifiable, retour sur `/famille` ;
+   - « Annuler l'essai / l'abonnement » → `plan = expire` (webhook) ou `gratuit` (essai sans carte) ;
+   - renouvellement → `plan_expires_at` prolongé.
+
+## Si « Le portail de paiement n'a pas pu s'ouvrir »
+- Cause la plus fréquente : **portail client non activé en mode live** (étape 5) — la fonction renvoie désormais une raison explicite.
+- Sinon : lire les logs de la fonction `billing-portal` (Supabase dashboard > Functions > Logs) et vérifier `STRIPE_SECRET_KEY`.

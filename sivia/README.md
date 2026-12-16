@@ -97,6 +97,8 @@ dans les fonds et les structures ; les contrôles restent modernes et épurés.
 | Routage | React Router 7 |
 | Déploiement | Vercel (recommandé) ou tout hébergeur statique |
 
+> **Architecture & conventions** (arborescence, règles de code, CI/CD, prompt de reprise pour les prochains chantiers) : voir [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). **Paiement Stripe** (checklist d'activation live, webhook, portail client) : voir [`docs/stripe.md`](./docs/stripe.md).
+
 ## Installation
 
 ### 1. Prérequis
