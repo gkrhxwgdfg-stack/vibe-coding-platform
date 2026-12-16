@@ -1,7 +1,7 @@
 // ============================================================================
 // Sivia — annulation de l'essai / de l'abonnement par la famille.
 //
-// Appelée depuis l'app (Famille/Profil) par un membre connecté de la famille.
+// Appelée depuis l'app (Famille) par un membre connecté de la famille.
 // Le JWT est vérifié ; l'appelant doit appartenir à la famille.
 //
 // Deux cas :
@@ -12,8 +12,11 @@
 //      on repasse la famille en 'gratuit' directement (service_role autorisé
 //      par le garde-fou guard_family_plan).
 //
-// Déploiement : géré automatiquement par le workflow GitHub Actions
-// (deploy-supabase-functions.yml) au push sur main.
+// Robuste : si STRIPE_SECRET_KEY n'est pas (encore) posé, on saute le chemin
+// Stripe sans faire échouer toute la requête ; toute erreur est renvoyée en
+// JSON explicite.
+//
+// Déploiement : automatique (deploy-supabase-functions.yml) au push sur main.
 // ============================================================================
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
@@ -34,63 +37,77 @@ function adminClient(): SupabaseClient {
   )
 }
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
-  apiVersion: '2024-12-18.acacia',
-})
+// Stripe n'est instancié que si la clé est présente (évite de faire planter
+// le boot de la fonction quand le secret n'est pas encore posé).
+const stripeKey = Deno.env.get('STRIPE_SECRET_KEY') ?? ''
+const stripe = stripeKey ? new Stripe(stripeKey, { apiVersion: '2024-12-18.acacia' }) : null
 
 Deno.serve(async (req) => {
-  if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405)
-
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!token) return json({ error: 'Non authentifié' }, 401)
-  const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
-    auth: { persistSession: false },
-  })
-  const { data: userData, error: userError } = await userClient.auth.getUser(token)
-  if (userError || !userData.user) return json({ error: 'Non authentifié' }, 401)
-
-  const admin = adminClient()
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('family_id')
-    .eq('id', userData.user.id)
-    .maybeSingle()
-  if (!profile?.family_id) return json({ error: 'Aucune famille' }, 403)
-  const familyId = profile.family_id
-
-  // 1. Cherche un abonnement Stripe de cette famille (actif ou essai)
-  let subscriptionId: string | null = null
   try {
-    const search = await stripe.subscriptions.search({
-      query: `metadata['family_id']:'${familyId}' AND status:'active' OR metadata['family_id']:'${familyId}' AND status:'trialing'`,
-      limit: 1,
+    if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405)
+
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+    if (!token) return json({ error: 'Non authentifié' }, 401)
+    const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      auth: { persistSession: false },
     })
-    subscriptionId = search.data[0]?.id ?? null
-  } catch (err) {
-    console.error('search abonnement:', err)
-  }
+    const { data: userData, error: userError } = await userClient.auth.getUser(token)
+    if (userError || !userData.user) return json({ error: 'Non authentifié' }, 401)
 
-  if (subscriptionId) {
-    await stripe.subscriptions.cancel(subscriptionId)
-    console.log('abonnement annulé', subscriptionId, 'famille', familyId)
-    // Le webhook customer.subscription.deleted passera le plan en expire.
-    return json({ ok: true, via: 'stripe' })
-  }
+    const admin = adminClient()
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('family_id')
+      .eq('id', userData.user.id)
+      .maybeSingle()
+    if (!profile?.family_id) return json({ error: 'Aucune famille' }, 403)
+    const familyId = profile.family_id
 
-  // 2. Pas d'abonnement Stripe : essai sans carte → retour en gratuit
-  const { data: family } = await admin
-    .from('families')
-    .select('plan')
-    .eq('id', familyId)
-    .maybeSingle()
-  if (family?.plan === 'essai') {
-    const { error } = await admin
+    // 1. Cherche un abonnement Stripe de cette famille (actif ou essai)
+    let subscriptionId: string | null = null
+    if (stripe) {
+      try {
+        const search = await stripe.subscriptions.search({
+          query: `metadata['family_id']:'${familyId}' AND (status:'active' OR status:'trialing')`,
+          limit: 1,
+        })
+        subscriptionId = search.data[0]?.id ?? null
+      } catch (err) {
+        console.error('search abonnement:', err)
+      }
+    } else {
+      console.warn('STRIPE_SECRET_KEY absent : recherche d’abonnement ignorée')
+    }
+
+    if (subscriptionId && stripe) {
+      await stripe.subscriptions.cancel(subscriptionId)
+      console.log('abonnement annulé', subscriptionId, 'famille', familyId)
+      // Le webhook customer.subscription.deleted passera le plan en expire.
+      return json({ ok: true, via: 'stripe' })
+    }
+
+    // 2. Pas d'abonnement Stripe : essai sans carte (ou essai dont l'abonnement
+    //    a déjà disparu) → retour en gratuit côté base.
+    const { data: family } = await admin
       .from('families')
-      .update({ plan: 'gratuit', plan_expires_at: null })
+      .select('plan')
       .eq('id', familyId)
-    if (error) return json({ error: "L'annulation a échoué" }, 500)
-    return json({ ok: true, via: 'essai' })
-  }
+      .maybeSingle()
+    if (family?.plan === 'essai' || family?.plan === 'actif') {
+      const { error } = await admin
+        .from('families')
+        .update({ plan: 'gratuit', plan_expires_at: null, plan_source: null })
+        .eq('id', familyId)
+      if (error) {
+        console.error('update plan:', error)
+        return json({ error: "L'annulation a échoué côté base. Réessaie dans un instant." }, 500)
+      }
+      return json({ ok: true, via: 'local' })
+    }
 
-  return json({ ok: true, via: 'rien' })
+    return json({ ok: true, via: 'rien' })
+  } catch (err) {
+    console.error('cancel-subscription:', err)
+    return json({ error: "L'annulation a échoué. Réessaie dans un instant." }, 500)
+  }
 })

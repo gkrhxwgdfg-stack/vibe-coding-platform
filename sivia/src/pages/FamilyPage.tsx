@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Copy, Download, Eye, Link2, Lock, Pencil, Share2, Trash2, UserCheck } from 'lucide-react'
+import { Check, Copy, CreditCard, Download, Eye, Link2, Lock, Pencil, Share2, Trash2, UserCheck } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { usePageTitle } from '@/lib/usePageTitle'
 import { useCreateInvitation, useFamilyMembers, useInvitations } from '@/hooks/useFamily'
@@ -111,19 +111,34 @@ export function FamilyPage() {
 
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const [cancelError, setCancelError] = useState<string | null>(null)
+  const [portalLoading, setPortalLoading] = useState(false)
+  const [planError, setPlanError] = useState<string | null>(null)
 
   async function handleCancelSubscription() {
     setCancelling(true)
-    setCancelError(null)
-    const { error } = await supabase.functions.invoke('cancel-subscription')
+    setPlanError(null)
+    const { data, error } = await supabase.functions.invoke('cancel-subscription')
     setCancelling(false)
     setCancelOpen(false)
-    if (error) {
-      setCancelError("L'annulation a échoué. Réessaie dans un instant.")
+    if (error || !data?.ok) {
+      setPlanError(data?.error ?? "L'annulation a échoué. Réessaie dans un instant.")
       return
     }
     await refetchPlan()
+  }
+
+  /** Ouvre le portail client Stripe (hébergé par Stripe) pour changer le mode
+   *  de paiement ou télécharger les factures — aucun détail carte chez Sivia. */
+  async function handlePortal() {
+    setPortalLoading(true)
+    setPlanError(null)
+    const { data, error } = await supabase.functions.invoke('billing-portal')
+    setPortalLoading(false)
+    if (error || !data?.ok || !data?.url) {
+      setPlanError(data?.reason ?? data?.error ?? "Le portail de paiement n'a pas pu s'ouvrir. Réessaie dans un instant.")
+      return
+    }
+    window.open(data.url, '_blank', 'noopener')
   }
 
   const pending = invitations.filter((i) => i.status === 'pending')
@@ -413,9 +428,9 @@ export function FamilyPage() {
             <p className="text-sm text-encre-doux mb-4">
               {info.plan === 'actif'
                 ? `Actif jusqu’au ${new Date(info.plan_expires_at ?? '').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} — toute la famille en profite.`
-                : 'Essai en cours — profite du carnet complet pendant la période d’essai.'}
+                : 'Essai en cours — 7 jours, sans carte bancaire, pour profiter du carnet complet.'}
             </p>
-            {cancelError && <p className="text-tomate font-bold mb-3" role="alert">{cancelError}</p>}
+            {planError && <p className="text-tomate font-bold mb-3" role="alert">{planError}</p>}
             {cancelOpen ? (
               <ConfirmDialog
                 title="Annuler l’essai / l’abonnement ?"
@@ -425,9 +440,15 @@ export function FamilyPage() {
                 onCancel={() => setCancelOpen(false)}
               />
             ) : (
-              <Button variant="outline" onClick={() => setCancelOpen(true)} disabled={cancelling}>
-                {cancelling ? 'Annulation…' : 'Annuler l’essai / l’abonnement'}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => void handlePortal()} disabled={portalLoading || cancelling}>
+                  <CreditCard size={18} aria-hidden="true" />
+                  {portalLoading ? 'Ouverture…' : 'Changer le mode de paiement'}
+                </Button>
+                <Button variant="ghost" onClick={() => setCancelOpen(true)} disabled={cancelling || portalLoading}>
+                  {cancelling ? 'Annulation…' : 'Annuler l’essai / l’abonnement'}
+                </Button>
+              </div>
             )}
           </Card>
         </section>
