@@ -21,6 +21,7 @@
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import Stripe from 'npm:stripe@16.12.0'
+import { resolveStripeLink } from '../_shared/stripeFamily.ts'
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -63,18 +64,13 @@ Deno.serve(async (req) => {
     if (!profile?.family_id) return json({ error: 'Aucune famille' }, 403)
     const familyId = profile.family_id
 
-    // 1. Cherche un abonnement Stripe de cette famille (actif ou essai)
+    // 1. Retrouve l'abonnement Stripe de la famille (actif ou essai) :
+    //  colonnes persistées (0020), session checkout (client_reference_id),
+    //  puis metadata d'abonnement.
     let subscriptionId: string | null = null
     if (stripe) {
-      try {
-        const search = await stripe.subscriptions.search({
-          query: `metadata['family_id']:'${familyId}' AND (status:'active' OR status:'trialing')`,
-          limit: 1,
-        })
-        subscriptionId = search.data[0]?.id ?? null
-      } catch (err) {
-        console.error('search abonnement:', err)
-      }
+      const link = await resolveStripeLink(stripe, admin, familyId)
+      subscriptionId = link.subscriptionId
     } else {
       console.warn('STRIPE_SECRET_KEY absent : recherche d’abonnement ignorée')
     }

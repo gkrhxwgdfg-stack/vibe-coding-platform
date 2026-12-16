@@ -14,6 +14,7 @@
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import Stripe from 'npm:stripe@16.12.0'
+import { resolveStripeLink } from '../_shared/stripeFamily.ts'
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -58,16 +59,13 @@ Deno.serve(async (req) => {
       return json({ ok: false, reason: 'Le paiement n’est pas encore activé sur ce déploiement.' }, 200)
     }
 
-    // Retrouve l'abonnement de la famille pour en déduire le client Stripe
-    const search = await stripe.subscriptions.search({
-      query: `metadata['family_id']:'${familyId}' AND (status:'active' OR status:'trialing')`,
-      limit: 1,
-    })
-    const sub = search.data[0]
-    if (!sub) {
+    // Retrouve le client Stripe de la famille (colonnes persistées, puis
+    // session checkout via client_reference_id, puis metadata d'abonnement).
+    const { customerId } = await resolveStripeLink(stripe, admin, familyId)
+
+    if (!customerId) {
       return json({ ok: false, reason: 'Aucun abonnement actif — essai sans carte bancaire, rien à modifier pour l’instant.' }, 200)
     }
-    const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
 
     const origin = req.headers.get('origin') ?? 'https://gkrhxwgdfg-stack.github.io/vibe-coding-platform'
     try {
